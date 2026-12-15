@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Flappy_Bird.Forms;
 
 namespace Flappy_Bird
 {
@@ -16,7 +17,12 @@ namespace Flappy_Bird
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+            
+            Application.ThreadException += (s,e) =>
+                MessageBox.Show($"Ошибка: {e.Exception.Message}");
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+                MessageBox.Show($"Критическая ошибка: {e.ExceptionObject}");
+            Application.Run(new MainForm());
         }
     }
 }
