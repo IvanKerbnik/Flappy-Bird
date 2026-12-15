@@ -32,7 +32,7 @@ namespace Flappy_Bird.Core
         public bool IsGameOver { get; private set; }
 
         /// <summary>Смещение для параллакса.</summary>
-        public float ParallaxOssset { get; private set; }
+        public float ParallaxOffset { get; private set; }
 
         private const float BaseGravity = 900f;
         private const float PipeSpeed = 200f;
@@ -79,7 +79,7 @@ namespace Flappy_Bird.Core
             if (IsGameOver)
                 return;
 
-            ParallaxOssset += PipeSpeed * deltaTime * 0.5f;
+            ParallaxOffset += PipeSpeed * deltaTime * 0.5f;
 
             float gravity = BaseGravity * _save.GravityMultiplier * (Level == 3 ? 1.2f : 1f);
             Player.VelocityY += gravity * deltaTime;
