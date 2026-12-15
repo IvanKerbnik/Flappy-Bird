@@ -83,7 +83,10 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="Models\Bird.cs" />
+    <Compile Include="Models\Coin.cs" />
     <Compile Include="Models\GameSaveData.cs" />
+    <Compile Include="Models\Pipe.cs" />
     <Compile Include="Models\Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
