@@ -114,27 +114,38 @@ namespace Flappy_Bird.Forms
 
             foreach (var pipe in _engine.Pipes)
             {
-                using var brush = new SolidBrush(Color.ForestGreen);
-                g.FillRectangle(brush, pipe.X, 0, pipe.Width, pipe.GapY);
-                g.FillRectangle(brush, pipe.X, pipe.GapY + pipe.GapHeight, pipe.Width, ClientSize.Height);
+                using (var brush = new SolidBrush(Color.ForestGreen))
+                {
+                    g.FillRectangle(brush, pipe.X, 0, pipe.Width, pipe.GapY);
+                    g.FillRectangle(brush, pipe.X, pipe.GapY + pipe.GapHeight, pipe.Width, ClientSize.Height);
+                }
+                
             }
 
             foreach (var c in _engine.Coins)
             {
-                using var brush = new SolidBrush(c.IsShied ? Color.Cyan : Color.Gold);
-                g.FillEllipse(brush, c.X - c.Rarius, c.Y - c.Rarius, c.Rarius * 2, c.Rarius * 2);
+                using (var brush = new SolidBrush(c.IsShied ? Color.Cyan : Color.Gold))
+                {
+                    g.FillEllipse(brush, c.X - c.Rarius, c.Y - c.Rarius, c.Rarius * 2, c.Rarius * 2);
+
+                }
             }
 
             DrawBird(g);
 
             if (_engine.IsGameOver)
             {
-                using var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0));
-                g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
+                using (var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                {
+                    g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
-                using var font = new Font("Arial", 28, FontStyle.Bold);
-                using var textBrush = new SolidBrush(Color.Red);
-                g.DrawString("GAME OWER\nНажмите R", font, textBrush, 250, 250);
+                }
+
+                using (var font = new Font("Arial", 28, FontStyle.Bold))
+                using (var textBrush = new SolidBrush(Color.Red))
+                {
+                    g.DrawString("GAME OWER\nНажмите R", font, textBrush, 250, 250);
+                }
             }
         }
 
@@ -143,21 +154,27 @@ namespace Flappy_Bird.Forms
             float o1 = _engine.ParallaxOffset * 0.2f % 200;
             for (int i = -1; i < 6; i++)
             {
-                using var brush = new SolidBrush(Color.FromArgb(100, Color.LightCyan));
-                g.FillEllipse(brush, i * 200 - o1, 80, 150, 60);
+                using (var brush = new SolidBrush(Color.FromArgb(100, Color.LightCyan)))
+                {
+                    g.FillEllipse(brush, i * 200 - o1, 80, 150, 60);
+
+                }
             }
 
             float o2 = _engine.ParallaxOffset * 0.5f % 150;
-            using var b = new SolidBrush(Color.FromArgb(80, Color.SeaGreen));
-            for (int i = -1; i < 8; i++)
+            using (var b = new SolidBrush(Color.FromArgb(80, Color.SeaGreen)))
             {
-                g.FillPolygon(b, new[]
+                for (int i = -1; i < 8; i++)
                 {
+                    g.FillPolygon(b, new[]
+                    {
                     new Point(i*150-(int)o2,ClientSize.Height),
                     new Point(i*150+75 - (int)o2,ClientSize.Height-150),
                     new Point(i*150+150-(int)o2,ClientSize.Height)
                 });
+                }
             }
+                
         }
 
         private void DrawBird(Graphics g)
@@ -166,14 +183,22 @@ namespace Flappy_Bird.Forms
             g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
             g.RotateTransform(_engine.Player.Angle);
 
-            using var body = new SolidBrush(Color.Yellow);
-            g.FillEllipse(body, -_engine.Player.Radius, -_engine.Player.Radius, -_engine.Player.Radius * 2, -_engine.Player.Radius * 2);
+            using (var body = new SolidBrush(Color.Yellow))
+            {
+                g.FillEllipse(body, -_engine.Player.Radius, -_engine.Player.Radius, -_engine.Player.Radius * 2, -_engine.Player.Radius * 2);
 
-            using var eye = new SolidBrush(Color.Black);
-            g.FillEllipse(eye, 4, -8, 6, 6);
+            }
 
-            using var beak = new SolidBrush(Color.Orange);
-            g.FillPolygon(beak, new[] { new Point(14,-2), new Point(26,2), new Point(14,6) });
+            using (var eye = new SolidBrush(Color.Black))
+            {
+                g.FillEllipse(eye, 4, -8, 6, 6);
+
+            }
+
+            using (var beak = new SolidBrush(Color.Orange))
+            {
+                g.FillPolygon(beak, new[] { new Point(14, -2), new Point(26, 2), new Point(14, 6) });
+            }
 
             g.Restore(state);
         }

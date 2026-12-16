@@ -10,7 +10,7 @@ namespace Flappy_Bird.Models
     /// <summary>
     /// Класс для сохранения прогресса и настроек игры в формате JSON
     /// </summary>
-    internal class GameSaveData
+    public class GameSaveData
     {
         /// <summary>Максимальный счет игрока.</summary>
         public int HighScore { get; set; } = 0;
