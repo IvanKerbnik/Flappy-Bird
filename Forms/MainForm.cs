@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO.Pipelines;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Windows.Forms;
 using Flappy_Bird.Core;
 using Flappy_Bird.Models;
@@ -21,6 +23,7 @@ namespace Flappy_Bird.Forms
         private Label _lblScore;
         private Label _lblLevel;
         private Label _lblHigh;
+        private readonly AssetManager _assets;
 
         /// <summary>
         /// Конструктор формы.
@@ -52,6 +55,8 @@ namespace Flappy_Bird.Forms
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
+
+            _assets = new AssetManager();
 
             KeyDown += OnKeyDown;
             MouseClick += OnMouseClick;
@@ -141,48 +146,106 @@ namespace Flappy_Bird.Forms
             base.OnPaint(e);
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
             DrawParallax(g);
+            DrawBackground(g);
 
+            // трубы с текстурами
             foreach (var pipe in _engine.Pipes)
             {
-                using (var brush = new SolidBrush(Color.ForestGreen))
+                var body = _assets.Get("pipe_body.png");
+                var cap = _assets.Get("pipe_cap.png");
+                if (body != null)
                 {
-                    g.FillRectangle(brush, pipe.X, 0, pipe.Width, pipe.GapY);
-                    g.FillRectangle(brush, pipe.X, pipe.GapY + pipe.GapHeight, pipe.Width, ClientSize.Height);
+                    g.DrawImage(body, pipe.X, 0, pipe.Width, pipe.GapY);
+                    g.DrawImage(cap, pipe.X-5, pipe.GapY-26, pipe.Width+10,26);
+
+                    g.DrawImage(body, pipe.X, pipe.GapY+pipe.GapHeight, pipe.Width, ClientSize.Height-(pipe.GapY+pipe.GapHeight));
+                    g.DrawImage(body, pipe.X-5, pipe.GapY+pipe.GapHeight, pipe.Width+10, 26);
                 }
+                else
+                {
+                    using (var brush = new SolidBrush(Color.ForestGreen))
+                    {
+                        g.FillRectangle(brush, pipe.X, 0, pipe.Width, pipe.GapY);
+                        g.FillRectangle(brush, pipe.X, pipe.GapY + pipe.GapHeight, pipe.Width, ClientSize.Height);
+                    }
+                }
+                
                 
             }
 
+            // монеты/бонусы с текстурами
             foreach (var c in _engine.Coins)
             {
-                Color color = c.Type == BonusType.Shield ? Color.Cyan :
-                    c.Type == BonusType.Small ? Color.Magenta : Color.Gold;
-                using (var brush = new SolidBrush(color))
-                {
-                    g.FillEllipse(brush, c.X - c.Rarius, c.Y - c.Rarius, c.Rarius * 2, c.Rarius * 2);
-
-                }
+                
+                string tex = c.Type == BonusType.Shield ? "shield.png" :
+                    c.Type == BonusType.Small ? "small.png" : "coin.png";
+                var img = _assets.Get(tex);
+                if (img!=null)
+                    g.DrawImage(img,c.X-c.Rarius,c.Y-c.Rarius,c.Rarius*2,c.Rarius*2);
             }
 
             DrawBird(g);
 
-            if (_engine.Level ==3 && _engine.State ==GameState.Playing)
-            {
-                using (var pen = new Pen(Color.FromArgb(80, Color.White), 2))
-                {
-                    for (int i = 0; i<6;  i++)
-                    {
-                        float y = (i * 100 + _engine.ParallaxOffset * 2) % ClientSize.Height;
-                        g.DrawLine(pen, 0, y, ClientSize.Width, y);
-                    }
-
-                }
-
-            }
             if (_engine.State == GameState.Menu) DrawMenu(g);
             else if (_engine.State == GameState.Paused) DrawPaused(g);
             else if (_engine.State == GameState.GameOver) DrawGameOver(g);
+        }
+
+        private void DrawBackground(Graphics g)
+        {
+            // градиент фона под уровень
+            Color top, bottom;
+            if (_engine.Level == 1)
+            {
+                top = Color.FromArgb(135, 206, 250);
+                bottom = Color.FromArgb(176, 224, 230);
+            }
+            else if (_engine.Level == 2)
+            {
+                top = Color.FromArgb(255, 140, 60);
+                bottom = Color.FromArgb(255, 220, 150);
+            }
+            else
+            {
+                top = Color.FromArgb(10, 15, 40);
+                bottom = Color.FromArgb(40, 50, 90);
+            }
+
+            using (var brush = new LinearGradientBrush(
+                new Rectangle(0,0,ClientSize.Width,ClientSize.Height),top,bottom,90f))
+            {
+                g.FillRectangle(brush,0,0,ClientSize.Width, ClientSize.Height);
+            }
+
+            // солнце или луна
+            if (_engine.Level == 1)
+            {
+                var sun = _assets.Get("sun.png");
+                if (sun != null) g.DrawImage(sun, 620, 40, 120, 120);
+            }
+            else if( _engine.Level == 3)
+            {
+                var moon = _assets.Get("moon.png");
+                if (moon != null) g.DrawImage(moon, 620, 40, 120, 120);
+
+                // звезды
+                var star = _assets.Get("star,png");
+                if(star!= null)
+                {
+                    var rnd = new Random(42);
+                    for (int i = 0; i < 40; i++)
+                    {
+                        int x = rnd.Next(ClientSize.Width);
+                        int y = rnd.Next(200);
+                        int size = rnd.Next(8, 18);
+                        g.DrawImage(star, x, y, size, size);
+                    }
+
+                }
+            }
         }
 
         private void DrawMenu(Graphics g)
@@ -229,42 +292,41 @@ namespace Flappy_Bird.Forms
 
         private void DrawParallax(Graphics g)
         {
-            float o1 = _engine.ParallaxOffset * 0.2f % 200;
+            // облака
+            float o1 = _engine.ParallaxOffset * 0.2f % 220;
+            var cloud = _assets.Get("cloud.png");
             for (int i = -1; i < 6; i++)
             {
-                using (var brush = new SolidBrush(Color.FromArgb(100, Color.LightCyan)))
+                if (cloud != null)
+                    g.DrawImage(cloud, i * 220 - o1, 80, 200, 100);
+                else
                 {
-                    g.FillEllipse(brush, i * 200 - o1, 80, 150, 60);
+                    using (var brush = new SolidBrush(Color.FromArgb(100, Color.LightCyan)))
+                    {
+                        g.FillEllipse(brush, i * 200 - o1, 80, 150, 60);
 
+                    }
                 }
+                
             }
 
-            float o2 = _engine.ParallaxOffset * 0.35f % 220;
-            using (var brush = new SolidBrush(Color.FromArgb(90, Color.SteelBlue)))
+            // горы
+            float o2 = _engine.ParallaxOffset * 0.35f % 300;
+            var mountain = _assets.Get("mountain.png");
+            for (int i =-1; i < 5; i++)
             {
-                for (int i = -1; i < 6; i++)
-                {
-                    g.FillPolygon(brush, new[]
-                    {
-                    new Point(i*220-(int)o2,ClientSize.Height),
-                    new Point(i*220+110 - (int)o2,ClientSize.Height-180),
-                    new Point(i*220+220-(int)o2,ClientSize.Height)
-                });
-                }
+                if (mountain != null)
+                    g.DrawImage(mountain, i * 300 - (int)o2, ClientSize.Height - 200, 300, 200);
             }
 
-            float o3 = _engine.ParallaxOffset * 0.6f % 150;
-            using (var brush = new SolidBrush(Color.FromArgb(120, Color.SeaGreen)))
+            // кусты
+            float o3 = _engine.ParallaxOffset * 0.6f % 180;
+            var bush = _assets.Get("bush.png");
+            for (int i = -1; i < 7; i++)
             {
-                for (int i = -1; i < 8; i++)
-                {
-                    g.FillPolygon(brush, new[]
-                    {
-                    new Point(i*150-(int)o3,ClientSize.Height),
-                    new Point(i*150+75 - (int)o3,ClientSize.Height-100),
-                    new Point(i*150+150-(int)o3,ClientSize.Height)
-                });
-                }
+                if (bush != null)
+                    g.DrawImage(bush, i * 180 - (int)o3, ClientSize.Height - 120, 180, 120);
+
             }
 
         }
