@@ -183,9 +183,11 @@ namespace Flappy_Bird.Forms
             g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
             g.RotateTransform(_engine.Player.Angle);
 
+            float r = _engine.Player.Radius;
+
             using (var body = new SolidBrush(Color.Yellow))
             {
-                g.FillEllipse(body, -_engine.Player.Radius, -_engine.Player.Radius, -_engine.Player.Radius * 2, -_engine.Player.Radius * 2);
+                g.FillEllipse(body,-r,-r,r*2,r*2);
 
             }
 
