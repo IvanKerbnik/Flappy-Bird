@@ -7,13 +7,14 @@ using System.Threading.Tasks;
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер звуков.
+    /// Менеджер звуков: фон, взмах, очки, удар.
     /// </summary>
     internal class SoundManager
     {
-        private SoundPlayer _flapSound;
-        private SoundPlayer _scoreSound;
-        private SoundPlayer _hitSound;
+        private SoundPlayer _flap;
+        private SoundPlayer _score;
+        private SoundPlayer _hit;
+        private SoundPlayer _bgm;
 
         /// <summary>Громкость 0-100.</summary>
         public int Volume { get; set; } = 80;
@@ -23,25 +24,39 @@ namespace Flappy_Bird.Core
         /// </summary>
         public SoundManager()
         {
-            LoadSound("flap.wav", out _flapSound);
-            LoadSound("score.wav", out _scoreSound);
-            LoadSound("hit.wav", out _hitSound);
+            Load("flap.wav", out _flap);
+            Load("score.wav", out _score);
+            Load("hit.wav", out _hit);
+            Load("bgm.wav", out _bgm);
         }
 
-        public void LoadSound(string faleName, out SoundPlayer player)
+        public void Load(string Name, out SoundPlayer player)
         {
-            string path = Path.Combine("Sounds", faleName);
+            string path = Path.Combine("Sounds", Name);
             player = File.Exists(path) ? new SoundPlayer(path) : null;
         }
+        /// <summary>Запуск фоновой музыки.</summary>
+        public void StartBgm()
+        {
+            if (_bgm == null || Volume <= 0) return;
+            try { _bgm.PlayLooping(); } catch {}
+        }
 
-        /// <summary>Звук прыжка.</summary>
-        public void PlayFlap() => Play(_flapSound);
+        /// <summary>Остановка фоновой музыки.</summary>
+        public void StopBgm()
+        {
+            try { _bgm?.Stop(); } catch { }
+        }
+
+        /// <summary>Звук взмаха.</summary>
+        public void PlayFlap() => Play(_flap);
+
 
         /// <summary>Звук сбора монеты/очка.</summary>
-        public void PlayScore() => Play(_scoreSound);
+        public void PlayScore() => Play(_score);
 
         /// <summary>Звук удара.</summary>
-        public void PlayHit() => Play(_hitSound);
+        public void PlayHit() => Play(_hit);
 
         private void Play(SoundPlayer player)
         {

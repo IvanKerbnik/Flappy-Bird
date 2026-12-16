@@ -8,6 +8,22 @@ using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Core
 {
+    /// <summary>Состояние игры.</summary>
+    public enum GameState
+    {
+        /// <summary>Меню.</summary>
+        Menu,
+
+        /// <summary>Игра.</summary>
+        Playing,
+
+        /// <summary>Пауза.</summary>
+        Paused,
+
+        /// <summary>Проигрыш.</summary>
+        GameOver
+    }
+
     /// <summary>
     /// Игровой движок: физика, трубы, очки.
     /// </summary>
@@ -28,15 +44,18 @@ namespace Flappy_Bird.Core
         /// <summary>Уровень 1-3.</summary>
         public int Level { get; set; } = 1;
 
-        /// <summary>Игра окончена.</summary>
-        public bool IsGameOver { get; private set; }
+        /// <summary>Состояние.</summary>
+        public GameState State { get; set; } = GameState.Menu;
 
         /// <summary>Смещение для параллакса.</summary>
         public float ParallaxOffset { get; private set; }
 
+        /// <summary>Текущий ветер.</summary>
+        public float Wind { get; private set; } = 0f;
+
         private const float BaseGravity = 900f;
-        private const float PipeSpeed = 200f;
         private float _spawnTimer = 0f;
+        private float _windTimer = 0f;
         private readonly Random _rnd = new Random();
         private readonly GameSaveData _save;
 
@@ -48,80 +67,100 @@ namespace Flappy_Bird.Core
 
         /// <summary>Событие удара.</summary>
         public event Action OnHit;
+        /// <summary>Событие нового рекорда.</summary>
+        public event Action OnNewHighScore;
 
         /// <summary>
         /// Конструктор движка.
         /// </summary>
-        public GameEngine(GameSaveData saveData)
+        public GameEngine(GameSaveData save)
         {
-            _save = saveData;
-            ResetGame();
-        }
-
-        /// <summary>
-        /// Сброс игры.
-        /// </summary>
-        public void ResetGame()
-        {
+            _save = save;
             Player = new Bird { X = 120, Y = 300 };
             Pipes = new List<Pipe>();
             Coins = new List<Coin>();
+        }
+        /// <summary>Сброс уровня.</summary>
+        public void ResetLevel()
+        {
+            Player = new Bird { X = 120, Y = 300 };
+            Pipes.Clear();
+            Coins.Clear();
             Score = 0;
-            IsGameOver = false;
             _spawnTimer = 0;
+            _windTimer = 0;
+            Wind = 0;
+            State = GameState.Playing;
         }
 
         /// <summary>
         /// Обновление логики.
         /// </summary>
-        public void Update (float deltaTime, int width, int height)
+        public void Update (float dt, int width, int height)
         {
-            if (IsGameOver)
-                return;
+            if (State != GameState.Playing) return;
 
-            ParallaxOffset += PipeSpeed * deltaTime * 0.5f;
+            ParallaxOffset += _save.ScrollSpeed * dt * 0.5f;
 
-            float gravity = BaseGravity * _save.GravityMultiplier * (Level == 3 ? 1.2f : 1f);
-            Player.VelocityY += gravity * deltaTime;
-            Player.Y += Player.VelocityY * deltaTime;
-
-            if (Player.Y < 0)
+            if (Level == 3)
             {
-                Player.Y = 0;
-                Player.VelocityY = 0;
+                _windTimer -= dt;
+                if (_windTimer <= 0)
+                {
+                    _windTimer = 2f + (float)_rnd.NextDouble() * 2f;
+                    Wind = ((float)_rnd.NextDouble() * 2f - 1f) * 0.6f;
+                }
             }
+            else Wind = 0;
 
-            if (Player.Y > height)
-            {
-                TriggerGameOver();
-                return;
-            }
+            float gravity = BaseGravity * _save.GravityMultiplier * (Level == 3 ? 1.15f : 1f);
+            Player.VelocityY += gravity * dt;
+            Player.Y += Player.VelocityY * dt;
+            Player.X += Wind * 100f * dt;
+            if (Player.X < 60) Player.X = 60;
+            if (Player.X > width-60) Player.X = width-60;
+
+            if (Player.Y < 0) { Player.Y = 0; Player.VelocityY=0; }
+            if (Player.Y > height) { TriggerGameOver();return; }
+
 
             Player.Angle = Math.Max(-30f, Math.Min(90f, Player.VelocityY * 0.1f));
 
+            if (Player.WingTimer > 0)
+            {
+                Player.WingTimer -= dt;
+                if (Player.WingTimer <=0) Player.WingPhase = 0;
+            }
+
             if (Player.HasShied)
             {
-                Player.ShiedTimer -= deltaTime;
+                Player.ShiedTimer -= dt;
                 if (Player.ShiedTimer <=0)
                     Player.HasShied = false;
             }
 
-            _spawnTimer += deltaTime;
+            if (Player.SmallTimer > 0)
+            {
+                Player.SmallTimer-= dt;
+                if (Player.SmallTimer <= 0) Player.Scale = 1.0f;
+            }
+
+            _spawnTimer += dt;
             if(_spawnTimer > 1.6f)
             {
                 _spawnTimer = 0;
                 SpawnPipe(width, height);
             }
 
-            float speed = PipeSpeed * (Level == 3 ? 1.3f : 1f);
+            float speed = _save.ScrollSpeed * (Level == 3 ? 1.25f : 1f);
 
             for (int i = Pipes.Count -1; i >= 0; i--)
             {
                 var pipe = Pipes[i];
-                pipe.X -= speed * deltaTime;
+                pipe.X -= speed * dt;
 
                 if (Level == 2)
-                    pipe.GapY += (float)Math.Sin(pipe.X * 0.01f) * 50f * deltaTime;
+                    pipe.GapY += (float)Math.Sin(pipe.X * 0.01f) * 50f * dt;
 
                 if (!pipe.Passed && pipe.X + pipe.Width < Player.X)
                 {
@@ -151,20 +190,24 @@ namespace Flappy_Bird.Core
             for (int i = Coins.Count -1; i >= 0;i--)
             {
                 var c = Coins[i];
-                c.X -= speed * deltaTime;
+                c.X -= speed * dt;
 
-                if (CheckCircleCollision(Player.X, Player.Y, Player.Radius, c.X , c.Y, c.Rarius))
+                if (CheckCircle(Player.X, Player.Y, Player.Radius, c.X , c.Y, c.Rarius))
                 {
-                    if (c.IsShied)
+                    switch (c.Type)
                     {
-                        Player.HasShied = true;
-                        Player.ShiedTimer = 5f;
+                        case BonusType.Shield:
+                            Player.HasShied = true;
+                            Player.ShiedTimer = 8f;
+                            break;
+                        case BonusType.Small:
+                            Player.Scale = 0.65f;
+                            Player.SmallTimer = 6f;
+                            break;
+                        default:
+                            Score += 5;
+                            break;
                     }
-                    else
-                    {
-                        Score += 5;
-                    }
-
                     OnScore?.Invoke();
                     Coins.RemoveAt(i);
                 }
@@ -184,42 +227,46 @@ namespace Flappy_Bird.Core
 
             Pipes.Add(new Pipe { X = width + 100, GapY = gapY , GapHeight = gap});
 
-            if (_rnd.Next(0,100) < 40)
+            if (_rnd.Next(0,100) < 50)
             {
+                BonusType type = BonusType.Coin;
+                int r = _rnd.Next(0, 100);
+                if (r < 8) type = BonusType.Shield;
+                else if (r < 16) type = BonusType.Small;
                 Coins.Add(new Coin
                 {
                     X = width + 130,
                     Y = gapY + gap / 2,
-                    IsShied = _rnd.Next(0, 100) < 10
+                    Type = type
                 });
             }
         }
 
-        private bool CheckPipeCollision(Pipe pipe)
+        private bool CheckPipeCollision(Pipe p)
         {
-            Rectangle birdRect = new Rectangle(
+            var bird = new Rectangle(
                 (int)(Player.X - Player.Radius),
                 (int)(Player.Y - Player.Radius),
                 (int)(Player.Radius * 2),
                 (int)(Player.Radius * 2));
 
-            Rectangle top = new Rectangle(
-                (int)pipe.X,
+            var top = new Rectangle(
+                (int)p.X,
                 0,
-                (int)pipe.Width,
-                (int)pipe.GapY);
+                (int)p.Width,
+                (int)p.GapY);
 
-            Rectangle bottom = new Rectangle(
-                (int)pipe.X,
-                (int)(pipe.GapY + pipe.GapHeight),
-                (int)pipe.Width,
-                1000);
+            var bottom = new Rectangle(
+                (int)p.X,
+                (int)(p.GapY + p.GapHeight),
+                (int)p.Width,
+                2000);
 
-            return birdRect.IntersectsWith(top) || birdRect.IntersectsWith(bottom);
+            return bird.IntersectsWith(top) || bird.IntersectsWith(bottom);
 
         }
 
-        private bool CheckCircleCollision(float x1, float y1, float r1, float x2, float y2, float r2)
+        private bool CheckCircle(float x1, float y1, float r1, float x2, float y2, float r2)
         {
             float dx = x1 - x2;
             float dy = y1 - y2;
@@ -228,7 +275,7 @@ namespace Flappy_Bird.Core
 
         private void TriggerGameOver()
         {
-            IsGameOver = true;
+            State = GameState.GameOver;
             OnHit?.Invoke();
             _save.Save();
         }
@@ -238,7 +285,7 @@ namespace Flappy_Bird.Core
         /// </summary>
         public void Jump()
         {
-            if (IsGameOver)
+            if (State !=GameState.Playing)
                 return;
             Player.Flap();
             OnFlap?.Invoke();

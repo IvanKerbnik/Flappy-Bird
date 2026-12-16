@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Flappy_Bird.Models
 {
@@ -21,7 +22,13 @@ namespace Flappy_Bird.Models
         public float VelocityY { get; set; }
 
         /// <summary>Радиус птицы.</summary>
-        public float Radius { get; set; } = 16f;
+        public float BaseRadius { get; set; } = 16f;
+
+        /// <summary>Текущий радиус (с учетом уменьшения).</summary>
+        public float Radius => BaseRadius * Scale;
+
+        /// <summary>Масштаб.</summary>
+        public float Scale { get; set; } = 1.0f;
 
         /// <summary>Угол наклона в градусах.</summary>
         public float Angle { get; set; } = 0f;
@@ -32,13 +39,25 @@ namespace Flappy_Bird.Models
         /// <summary>Таймер щита в секундах.</summary>
         public float ShiedTimer { get; set; } = 0f;
 
+        /// <summary>Таймер уменьшения.</summary>
+        public float SmallTimer { get; set; } = 0f;
+
+        /// <summary>Фаза анимации крыла.</summary>
+        public int WingPhase { get; set; } = 0;
+
+        /// <summary>Таймер анимации крыла.</summary>
+        public float WingTimer { get; set; } = 0f;
+
         /// <summary>
         /// Импульс подбрасывания вверх.
         /// </summary>
+        /// <param name="impulse">Сила.</param>
         public void Flap(float impulse = -350f)
         {
             VelocityY = impulse;
             Angle = -25f;
+            WingPhase = 1;
+            WingTimer = 0.1f;
         }
     }
 }

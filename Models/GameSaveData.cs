@@ -27,6 +27,9 @@ namespace Flappy_Bird.Models
         /// <summary>Ширина зазора между трубами.</summary>
         public int PipeGap { get; set; } = 160;
 
+        /// <summary>Скорость прокрутки.</summary>
+        public float ScrollSpeed { get; set; } = 200f;
+
         public static readonly string SavePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "savegame.json");
 
         /// <summary>

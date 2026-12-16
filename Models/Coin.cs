@@ -6,6 +6,18 @@ using System.Threading.Tasks;
 
 namespace Flappy_Bird.Models
 {
+    /// <summary>Тип бонуса.</summary>
+    public enum BonusType
+    {
+        /// <summary>Монета.</summary>
+        Coin,
+
+        /// <summary>Щит.</summary>
+        Shield,
+
+        /// <summary>Уменьшение.</summary>
+        Small
+    }
     /// <summary>
     /// Собираемый предмет: монета или щит.
     /// </summary>
@@ -20,7 +32,7 @@ namespace Flappy_Bird.Models
         /// <summary>Радиус.</summary>
         public float Rarius { get; set; } = 12f;
 
-        /// <summary>Является ли щитом.</summary>
-        public bool IsShied { get; set; } = false;
+        /// <summary>Тип бонуса.</summary>
+        public BonusType Type { get; set; } = BonusType.Coin;
     }
 }

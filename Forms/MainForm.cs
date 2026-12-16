@@ -16,7 +16,7 @@ namespace Flappy_Bird.Forms
         private SoundManager _sound;
         private GameSaveData _save;
         private Timer _timer;
-        private DateTime _lastTime;
+        private DateTime _last;
 
         private Label _lblScore;
         private Label _lblLevel;
@@ -37,6 +37,7 @@ namespace Flappy_Bird.Forms
             _save = GameSaveData.Load();
             _sound = new SoundManager { Volume = _save.Volume };
             _engine = new GameEngine(_save);
+            _engine.State = GameState.Menu;
 
             _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
@@ -49,31 +50,48 @@ namespace Flappy_Bird.Forms
 
             _timer = new Timer { Interval = 16 };
             _timer.Tick += OnTick;
-            _lastTime = DateTime.Now;
+            _last = DateTime.Now;
             _timer.Start();
 
             KeyDown += OnKeyDown;
-            MouseClick += (s, e) => _engine.Jump();
+            MouseClick += OnMouseClick;
         }
-
+        private void OnMouseClick(object sender, MouseEventArgs e)
+        {
+            if (_engine.State == GameState.Menu)
+                StartLevel(1);
+            else if (_engine.State == GameState.GameOver)
+                _engine.State = GameState.Menu;
+            else
+                _engine.Jump();
+        }
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Space)
-                _engine.Jump();
+            {
+                if (_engine.State == GameState.Menu) StartLevel(1);
+                else if (_engine.State == GameState.GameOver) _engine.State = GameState.Menu;
+                else _engine.Jump();
+            }
             else if (e.KeyCode == Keys.R)
-                _engine.ResetGame();
-            else if (e.KeyCode == Keys.D1)
-                SetLevel(1);
-            else if (e.KeyCode == Keys.D2)
-                SetLevel(2);
-            else if (e.KeyCode == Keys.D3)
-                SetLevel(3);
+            {
+                _engine.State = GameState.Menu;
+            }
+            else if (e.KeyCode == Keys.P)
+            {
+                if (_engine.State == GameState.Playing) _engine.State = GameState.Paused;
+                else if (_engine.State == GameState.Paused) _engine.State = GameState.Playing;
+            }
+            else if (e.KeyCode == Keys.D1) StartLevel(1);
+            else if (e.KeyCode == Keys.D2 && _save.UnblockLevel >=2) StartLevel(2);
+            else if (e.KeyCode == Keys.D3 && _save.UnblockLevel >= 3) StartLevel(3);
         }
 
-        private void SetLevel(int level)
+        private void StartLevel(int level)
         {
             _engine.Level = level;
-            _engine.ResetGame();
+            _engine.ResetLevel();
+            _sound.StartBgm();
 
             if (level == 1)
                 BackColor = Color.SkyBlue;
@@ -86,10 +104,24 @@ namespace Flappy_Bird.Forms
         private void OnTick(object sender, EventArgs e)
         {
             var now = DateTime.Now;
-            float dt = (float)(now - _lastTime).TotalSeconds;
-            _lastTime = now;
+            float dt = (float)(now - _last).TotalSeconds;
+            _last = now;
 
             _engine.Update(dt, ClientSize.Width, ClientSize.Height);
+
+            if (_engine.State == GameState.Playing)
+            {
+                if (_engine.Score >=10 && _save.UnblockLevel < 2)
+                {
+                    _save.UnblockLevel = 2;
+                    _save.Save();
+                }
+                if (_engine.Score >=20 && _save.UnblockLevel < 3)
+                {
+                    _save.UnblockLevel = 3;
+                    _save.Save();
+                }
+            }
             UpdateLabels();
             Invalidate();
         }
@@ -124,7 +156,9 @@ namespace Flappy_Bird.Forms
 
             foreach (var c in _engine.Coins)
             {
-                using (var brush = new SolidBrush(c.IsShied ? Color.Cyan : Color.Gold))
+                Color color = c.Type == BonusType.Shield ? Color.Cyan :
+                    c.Type == BonusType.Small ? Color.Magenta : Color.Gold;
+                using (var brush = new SolidBrush(color))
                 {
                     g.FillEllipse(brush, c.X - c.Rarius, c.Y - c.Rarius, c.Rarius * 2, c.Rarius * 2);
 
@@ -133,20 +167,64 @@ namespace Flappy_Bird.Forms
 
             DrawBird(g);
 
-            if (_engine.IsGameOver)
+            if (_engine.Level ==3 && _engine.State ==GameState.Playing)
             {
-                using (var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                using (var pen = new Pen(Color.FromArgb(80, Color.White), 2))
                 {
-                    g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
+                    for (int i = 0; i<6;  i++)
+                    {
+                        float y = (i * 100 + _engine.ParallaxOffset * 2) % ClientSize.Height;
+                        g.DrawLine(pen, 0, y, ClientSize.Width, y);
+                    }
 
                 }
 
-                using (var font = new Font("Arial", 28, FontStyle.Bold))
-                using (var textBrush = new SolidBrush(Color.Red))
-                {
-                    g.DrawString("GAME OWER\nНажмите R", font, textBrush, 250, 250);
-                }
             }
+            if (_engine.State == GameState.Menu) DrawMenu(g);
+            else if (_engine.State == GameState.Paused) DrawPaused(g);
+            else if (_engine.State == GameState.GameOver) DrawGameOver(g);
+        }
+
+        private void DrawMenu(Graphics g)
+        {
+            using (var brush = new SolidBrush(Color.FromArgb(180,0,0,0)))
+                g.FillRectangle(brush,0,0,ClientSize.Width,ClientSize.Height);
+            using (var font = new Font("Arial", 28, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString("FLAPPY BIRD", font, brush, 180, 120);
+
+            using (var font = new Font("Arial", 16))
+            using (var brush = new SolidBrush(Color.Yellow))
+            {
+                g.DrawString("Нажмите SPACE или кликните - начать день (Уровень 1)", font, brush, 150, 240);
+                g.DrawString("1 / 2 / 3 - выбор открытого уровня", font, brush, 240, 280);
+                g.DrawString("P - пауза, R - меню", font, brush, 280, 320);
+            }
+
+        }
+
+        private void DrawPaused(Graphics g)
+        {
+            using (var brush = new SolidBrush(Color.FromArgb(150,0,0,0)))
+                g.FillRectangle(brush,0,0,ClientSize.Width, ClientSize.Height);
+            using (var font = new Font("Arial", 32, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString("ПАУЗА", font, brush, 320, 260);
+        }
+
+        private void DrawGameOver(Graphics g)
+        {
+            using (var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
+                g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
+
+            using (var font = new Font("Arial", 32, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.Red))
+                g.DrawString("GAME OVER", font, brush, 280, 200);
+
+            using (var font = new Font("Arial", 18))
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString($"Счет: {_engine.Score}\nНажмите SPACE - меню", font, brush, 290, 280);
+
         }
 
         private void DrawParallax(Graphics g)
@@ -161,20 +239,34 @@ namespace Flappy_Bird.Forms
                 }
             }
 
-            float o2 = _engine.ParallaxOffset * 0.5f % 150;
-            using (var b = new SolidBrush(Color.FromArgb(80, Color.SeaGreen)))
+            float o2 = _engine.ParallaxOffset * 0.35f % 220;
+            using (var brush = new SolidBrush(Color.FromArgb(90, Color.SteelBlue)))
             {
-                for (int i = -1; i < 8; i++)
+                for (int i = -1; i < 6; i++)
                 {
-                    g.FillPolygon(b, new[]
+                    g.FillPolygon(brush, new[]
                     {
-                    new Point(i*150-(int)o2,ClientSize.Height),
-                    new Point(i*150+75 - (int)o2,ClientSize.Height-150),
-                    new Point(i*150+150-(int)o2,ClientSize.Height)
+                    new Point(i*220-(int)o2,ClientSize.Height),
+                    new Point(i*220+110 - (int)o2,ClientSize.Height-180),
+                    new Point(i*220+220-(int)o2,ClientSize.Height)
                 });
                 }
             }
-                
+
+            float o3 = _engine.ParallaxOffset * 0.6f % 150;
+            using (var brush = new SolidBrush(Color.FromArgb(120, Color.SeaGreen)))
+            {
+                for (int i = -1; i < 8; i++)
+                {
+                    g.FillPolygon(brush, new[]
+                    {
+                    new Point(i*150-(int)o3,ClientSize.Height),
+                    new Point(i*150+75 - (int)o3,ClientSize.Height-100),
+                    new Point(i*150+150-(int)o3,ClientSize.Height)
+                });
+                }
+            }
+
         }
 
         private void DrawBird(Graphics g)
@@ -191,17 +283,35 @@ namespace Flappy_Bird.Forms
 
             }
 
+            using (var wing = new SolidBrush(Color.Orange))
+            {
+                float wingY = _engine.Player.WingPhase == 1 ? -r * 0.4f : r * 0.1f;
+                g.FillEllipse(wing, -r*0.8f, wingY, r * 1.1f, r * 0.5f);
+
+            }
+
             using (var eye = new SolidBrush(Color.Black))
             {
-                g.FillEllipse(eye, 4, -8, 6, 6);
+                g.FillEllipse(eye, r*0.2f, -r * 0.6f, r*0.4f, r * 0.4f);
 
             }
 
             using (var beak = new SolidBrush(Color.Orange))
             {
-                g.FillPolygon(beak, new[] { new Point(14, -2), new Point(26, 2), new Point(14, 6) });
+                g.FillPolygon(beak, new[] {
+                    new Point((int)(r*0.9f),(int)(-r*0.15f)),
+                    new Point((int)(r*1.6f),(int)(r*0.1f)),
+                    new Point((int)(r*0.9f),(int)(r*0.35f))
+                    });
             }
 
+            if (_engine.Player.HasShied)
+            {
+                using (var pen = new Pen(Color.Cyan, 3))
+                {
+                    g.DrawEllipse(pen, -r - 4, -r - 4, r * 2 + 8, r * 2 + 8);
+                }
+            }
             g.Restore(state);
         }
         
