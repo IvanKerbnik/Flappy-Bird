@@ -58,26 +58,32 @@ namespace Flappy_Bird.Forms
             _engine.OnHit += () => _sound.PlayHit();
             _engine.OnNewHighScore += () => _sound.PlayScore();
 
-            _lblScore = new Label()
+            _lblScore = new Label
             {
                 ForeColor = Color.White,
+                BackColor = Color.FromArgb(120, 0, 0, 0),
                 Font = new Font("Segoe UI", 18, FontStyle.Bold),
                 Location = new Point(20, 15),
-                AutoSize = true
+                AutoSize = true,
+                Padding = new Padding(6, 2, 6, 2)
             };
-            _lblLevel = new Label()
-            {
-                ForeColor = Color.Yellow,
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
-                Location = new Point(20, 90),
-                AutoSize = true
-            };
-            _lblHigh = new Label()
+            _lblHigh = new Label
             {
                 ForeColor = Color.LightGreen,
+                BackColor = Color.FromArgb(120, 0, 0, 0),
                 Font = new Font("Segoe UI", 12, FontStyle.Bold),
                 Location = new Point(20, 55),
-                AutoSize = true
+                AutoSize = true,
+                Padding = new Padding(6, 2, 6, 2)
+            };
+            _lblLevel = new Label
+            {
+                ForeColor = Color.Yellow,
+                BackColor = Color.FromArgb(120, 0, 0, 0),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(20, 90),
+                AutoSize = true,
+                Padding = new Padding(6, 2, 6, 2)
             };
             Controls.AddRange(new Control[] { _lblScore, _lblLevel, _lblHigh });
 
@@ -93,6 +99,7 @@ namespace Flappy_Bird.Forms
 
             SetMenuVisible(true);
             UpdateLabels();
+            InitializeComponent();
         }
 
         private void CreateMenuButtons()
@@ -309,18 +316,6 @@ namespace Flappy_Bird.Forms
 
             DrawBird(g);
 
-            if (_engine.Level == 3 && _engine.State == GameState.Playing)
-            {
-                using (var pen = new Pen(Color.FromArgb(80, Color.White), 2))
-                {
-                    for (int i = 0; i < 6; i++)
-                    {
-                        float y = (i*100+_engine.ParallaxOffset*2)%ClientSize.Height;
-                        g.DrawLine(pen, 0, y, ClientSize.Width, y);
-                    }
-                }
-            }
-
             if (_engine.State == GameState.Menu) DrawMenu(g);
             else if (_engine.State == GameState.Paused) DrawPaused(g);
             else if (_engine.State == GameState.GameOver) DrawGameOver(g);
@@ -328,54 +323,59 @@ namespace Flappy_Bird.Forms
 
         private void DrawBackground(Graphics g)
         {
-            // градиент фона под уровень
             Color top, bottom;
             if (_engine.Level == 1)
             {
-                top = Color.FromArgb(135, 206, 250);
-                bottom = Color.FromArgb(176, 224, 230);
+                top = Color.FromArgb(100, 180, 255);
+                bottom = Color.FromArgb(210, 240, 255);
             }
             else if (_engine.Level == 2)
             {
-                top = Color.FromArgb(255, 140, 60);
-                bottom = Color.FromArgb(255, 220, 150);
+                top = Color.FromArgb(255, 120, 60);
+                bottom = Color.FromArgb(255, 210, 160);
             }
             else
             {
-                top = Color.FromArgb(10, 15, 40);
-                bottom = Color.FromArgb(40, 50, 90);
+                top = Color.FromArgb(5, 10, 30);
+                bottom = Color.FromArgb(25, 35, 70);
             }
 
             using (var brush = new LinearGradientBrush(
-                new Rectangle(0,0,ClientSize.Width,ClientSize.Height),top,bottom,90f))
+                new Rectangle(0, 0, ClientSize.Width, ClientSize.Height), top, bottom, 90f))
             {
-                g.FillRectangle(brush,0,0,ClientSize.Width, ClientSize.Height);
+                g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
             }
 
-            // солнце или луна
+            // Солнце / луна / звёзды
             if (_engine.Level == 1)
             {
                 var sun = _assets.Get("sun.png");
                 if (sun != null) g.DrawImage(sun, 620, 40, 120, 120);
             }
-            else if( _engine.Level == 3)
+            else if (_engine.Level == 2)
+            {
+                // закатное солнце
+                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Yellow)))
+                    g.FillEllipse(glow, 580, 80, 180, 180);
+                using (var sun = new SolidBrush(Color.FromArgb(255, 200, 80)))
+                    g.FillEllipse(sun, 620, 120, 100, 100);
+            }
+            else
             {
                 var moon = _assets.Get("moon.png");
                 if (moon != null) g.DrawImage(moon, 620, 40, 120, 120);
 
-                // звезды
                 var star = _assets.Get("star.png");
-                if(star!= null)
+                if (star != null)
                 {
                     var rnd = new Random(42);
                     for (int i = 0; i < 40; i++)
                     {
                         int x = rnd.Next(ClientSize.Width);
-                        int y = rnd.Next(200);
+                        int y = rnd.Next(220);
                         int size = rnd.Next(8, 18);
                         g.DrawImage(star, x, y, size, size);
                     }
-
                 }
             }
         }
