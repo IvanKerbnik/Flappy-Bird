@@ -1,23 +1,23 @@
-﻿using Flappy_Bird.Core;
-using Flappy_Bird.Models;
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Flappy_Bird.Core;
+using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
     /// <summary>
-    /// Главная форма игры.
+    /// Главная форма игры: меню, уровни, красивая отрисовка.
     /// </summary>
     public class MainForm : Form
     {
-        private GameEngine _engine;
-        private SoundManager _sound;
-        private GameSaveData _save;
-        private Timer _timer;
-        private DateTime _last;
+        private readonly GameEngine _engine;
+        private readonly SoundManager _sound;
+        private readonly GameSaveData _save;
+        private readonly Timer _timer;
         private readonly AssetManager _assets;
+        private DateTime _last;
 
         private Label _lblScore;
         private Label _lblLevel;
@@ -30,13 +30,10 @@ namespace Flappy_Bird.Forms
         private Button _btnSettings;
         private Button _btnExit;
 
-
-        /// <summary>
-        /// Конструктор формы.
-        /// </summary>
+        /// <summary>Конструктор.</summary>
         public MainForm()
         {
-            Text = "Flappy Bird";
+            Text = "Flappy Bird Arcade";
             ClientSize = new Size(800, 600);
             MinimumSize = new Size(800, 600);
             MaximizeBox = false;
@@ -52,11 +49,9 @@ namespace Flappy_Bird.Forms
             _engine = new GameEngine(_save);
             _engine.State = GameState.Menu;
 
-
             _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
             _engine.OnHit += () => _sound.PlayHit();
-            _engine.OnNewHighScore += () => _sound.PlayScore();
 
             _lblScore = new Label
             {
@@ -65,7 +60,7 @@ namespace Flappy_Bird.Forms
                 Font = new Font("Segoe UI", 18, FontStyle.Bold),
                 Location = new Point(20, 15),
                 AutoSize = true,
-                Padding = new Padding(6, 2, 6, 2)
+                Padding = new Padding(8, 2, 8, 2)
             };
             _lblHigh = new Label
             {
@@ -74,7 +69,7 @@ namespace Flappy_Bird.Forms
                 Font = new Font("Segoe UI", 12, FontStyle.Bold),
                 Location = new Point(20, 55),
                 AutoSize = true,
-                Padding = new Padding(6, 2, 6, 2)
+                Padding = new Padding(8, 2, 8, 2)
             };
             _lblLevel = new Label
             {
@@ -83,7 +78,7 @@ namespace Flappy_Bird.Forms
                 Font = new Font("Segoe UI", 14, FontStyle.Bold),
                 Location = new Point(20, 90),
                 AutoSize = true,
-                Padding = new Padding(6, 2, 6, 2)
+                Padding = new Padding(8, 2, 8, 2)
             };
             Controls.AddRange(new Control[] { _lblScore, _lblLevel, _lblHigh });
 
@@ -99,38 +94,37 @@ namespace Flappy_Bird.Forms
 
             SetMenuVisible(true);
             UpdateLabels();
-            InitializeComponent();
         }
 
         private void CreateMenuButtons()
         {
-            Font btnFont = new Font("Segoe UI",14,FontStyle.Bold);
+            Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
 
-            _btnPlay = MakeButton("▶ ИГРАТЬ", 300, 200, 200, 50, Color.FromArgb(76, 175, 80), btnFont);
+            _btnPlay = MakeButton("▶  ИГРАТЬ", 300, 200, 200, 52, Color.FromArgb(60, 180, 75), btnFont);
             _btnPlay.Click += (s, e) => StartLevel(1);
 
-            _btnLvl1 = MakeButton("День (Ур. 1)", 300, 260, 200, 40, Color.FromArgb(255, 193, 7), btnFont);
+            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 300, 260, 200, 42, Color.FromArgb(240, 180, 20), btnFont);
             _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnLvl2 = MakeButton("Вечер (Ур. 2)", 300, 305, 200, 40, Color.FromArgb(255, 152, 0), btnFont);
+            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 300, 305, 200, 42, Color.FromArgb(230, 120, 30), btnFont);
             _btnLvl2.Click += (s, e) => StartLevel(2);
 
-            _btnLvl3 = MakeButton("Ночь (Ур. 3)", 300, 350, 200, 40, Color.FromArgb(63, 81, 181), btnFont);
+            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 300, 350, 200, 42, Color.FromArgb(60, 70, 160), btnFont);
             _btnLvl3.Click += (s, e) => StartLevel(3);
 
-            _btnSettings = MakeButton("⨀ Настройки", 300, 400, 200, 40, Color.FromArgb(96, 125, 139), btnFont);
-            _btnSettings.Click +=  (s, e) => OpenSettings();
+            _btnSettings = MakeButton("⚙  Настройки", 300, 400, 200, 42, Color.FromArgb(90, 120, 140), btnFont);
+            _btnSettings.Click += (s, e) => OpenSettings();
 
-            _btnExit = MakeButton("❌ Выход", 300, 450, 200, 40, Color.FromArgb(244, 67, 54), btnFont);
+            _btnExit = MakeButton("✖  Выход", 300, 450, 200, 42, Color.FromArgb(220, 60, 50), btnFont);
             _btnExit.Click += (s, e) => Application.Exit();
 
             Controls.AddRange(new Control[]
             {
-                _btnPlay,_btnLvl1,_btnLvl2,_btnLvl3,_btnSettings,_btnExit
+                _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnExit
             });
         }
 
-        private Button MakeButton(string text,int x,int y, int w, int h,Color backColor,Font font)
+        private Button MakeButton(string text, int x, int y, int w, int h, Color backColor, Font font)
         {
             var btn = new Button
             {
@@ -145,7 +139,7 @@ namespace Flappy_Bird.Forms
                 TabStop = false
             };
             btn.FlatAppearance.BorderSize = 0;
-            btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.2f);
+            btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.25f);
             btn.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(backColor, 0.1f);
             return btn;
         }
@@ -177,69 +171,49 @@ namespace Flappy_Bird.Forms
             _lblScore.Visible = !visible;
             _lblLevel.Visible = !visible;
             _lblHigh.Visible = !visible;
-               
-
         }
+
         private void OnMouseClick(object sender, MouseEventArgs e)
         {
-            if (_engine.State == GameState.Menu)
-                return;
-            if (_engine.State == GameState.GameOver)
-            {
-                BackToMenu();
-                return;
-            }
-            if (_engine.State == GameState.Playing)
-                _engine.Jump();
+            if (_engine.State == GameState.Menu) return;
+            if (_engine.State == GameState.GameOver) { BackToMenu(); return; }
+            if (_engine.State == GameState.Playing) _engine.Jump();
         }
+
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
-
             if (e.KeyCode == Keys.Space)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
-            }
-            if (e.KeyCode == Keys.Space)
-            {
                 if (_engine.State == GameState.Menu) StartLevel(1);
                 else if (_engine.State == GameState.GameOver) BackToMenu();
                 else if (_engine.State == GameState.Playing) _engine.Jump();
                 else if (_engine.State == GameState.Paused) _engine.State = GameState.Playing;
             }
-            else if (e.KeyCode == Keys.R)
-            {
-                BackToMenu();
-            }
+            else if (e.KeyCode == Keys.R) BackToMenu();
             else if (e.KeyCode == Keys.P)
             {
                 if (_engine.State == GameState.Playing) _engine.State = GameState.Paused;
                 else if (_engine.State == GameState.Paused) _engine.State = GameState.Playing;
             }
             else if (e.KeyCode == Keys.D1) StartLevel(1);
-            else if (e.KeyCode == Keys.D2 && _save.UnblockLevel >=2) StartLevel(2);
+            else if (e.KeyCode == Keys.D2 && _save.UnblockLevel >= 2) StartLevel(2);
             else if (e.KeyCode == Keys.D3 && _save.UnblockLevel >= 3) StartLevel(3);
         }
 
         private void BackToMenu()
         {
             _engine.State = GameState.Menu;
-            _sound.StopBgm();
             SetMenuVisible(true);
         }
+
         private void StartLevel(int level)
         {
             _engine.Level = level;
             _engine.ResetLevel();
-            _sound.StartBgm();
             SetMenuVisible(false);
-
-            if (level == 1)
-                BackColor = Color.SkyBlue;
-            else if (level == 2)
-                BackColor = Color.Orange;
-            else
-                BackColor = Color.MidnightBlue;
+            BackColor = level == 1 ? Color.SkyBlue : level == 2 ? Color.Orange : Color.MidnightBlue;
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -252,17 +226,18 @@ namespace Flappy_Bird.Forms
 
             if (_engine.State == GameState.Playing)
             {
-                if (_engine.Score >=10 && _save.UnblockLevel < 2)
+                if (_engine.Score >= 10 && _save.UnblockLevel < 2)
                 {
                     _save.UnblockLevel = 2;
                     _save.Save();
                 }
-                if (_engine.Score >=20 && _save.UnblockLevel < 3)
+                if (_engine.Score >= 20 && _save.UnblockLevel < 3)
                 {
                     _save.UnblockLevel = 3;
                     _save.Save();
                 }
             }
+
             UpdateLabels();
             Invalidate();
         }
@@ -274,9 +249,7 @@ namespace Flappy_Bird.Forms
             _lblHigh.Text = $"Рекорд: {_save.HighScore}";
         }
 
-        /// <summary>
-        /// Отрисовка.
-        /// </summary>
+        /// <summary>Отрисовка формы.</summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -286,32 +259,20 @@ namespace Flappy_Bird.Forms
 
             DrawBackground(g);
             DrawParallax(g);
-           
 
-            // трубы с текстурами
             foreach (var pipe in _engine.Pipes)
             {
-                var body = _assets.Get("pipe_body.png");
-                var cap = _assets.Get("pipe_cap.png");
-                if (body != null)
-                {
-                    g.DrawImage(body, pipe.X, 0, pipe.Width, pipe.GapY);
-                    g.DrawImage(cap, pipe.X-5, pipe.GapY-26, pipe.Width+10,26);
-
-                    g.DrawImage(body, pipe.X, pipe.GapY+pipe.GapHeight, pipe.Width, ClientSize.Height-(pipe.GapY+pipe.GapHeight));
-                    g.DrawImage(body, pipe.X-5, pipe.GapY+pipe.GapHeight, pipe.Width+10, 26);
-                }       
+                DrawPipe(g, pipe, false);
+                DrawPipe(g, pipe, true);
             }
 
-            // монеты/бонусы с текстурами
             foreach (var c in _engine.Coins)
             {
-                
                 string tex = c.Type == BonusType.Shield ? "shield.png" :
-                    c.Type == BonusType.Small ? "small.png" : "coin.png";
+                             c.Type == BonusType.Small ? "small.png" : "coin.png";
                 var img = _assets.Get(tex);
-                if (img!=null)
-                    g.DrawImage(img,c.X-c.Rarius,c.Y-c.Rarius,c.Rarius*2,c.Rarius*2);
+                if (img != null)
+                    g.DrawImage(img, c.X - c.Rarius, c.Y - c.Rarius, c.Rarius * 2, c.Rarius * 2);
             }
 
             DrawBird(g);
@@ -321,23 +282,43 @@ namespace Flappy_Bird.Forms
             else if (_engine.State == GameState.GameOver) DrawGameOver(g);
         }
 
+        private void DrawPipe(Graphics g, Pipe pipe, bool bottom)
+        {
+            string suffix = _engine.Level == 1 ? "" : _engine.Level == 2 ? "_evening" : "_night";
+            var body = _assets.Get($"pipe_body{suffix}.png");
+            var cap = _assets.Get($"pipe_cap{suffix}.png");
+            if (body == null || cap == null) return;
+
+            if (!bottom)
+            {
+                g.DrawImage(body, pipe.X, 0, pipe.Width, pipe.GapY);
+                g.DrawImage(cap, pipe.X - 5, pipe.GapY - 30, pipe.Width + 10, 30);
+            }
+            else
+            {
+                float y = pipe.GapY + pipe.GapHeight;
+                g.DrawImage(cap, pipe.X - 5, y, pipe.Width + 10, 30);
+                g.DrawImage(body, pipe.X, y + 30, pipe.Width, ClientSize.Height - (y + 30));
+            }
+        }
+
         private void DrawBackground(Graphics g)
         {
             Color top, bottom;
             if (_engine.Level == 1)
             {
-                top = Color.FromArgb(100, 180, 255);
-                bottom = Color.FromArgb(210, 240, 255);
+                top = Color.FromArgb(110, 190, 255);
+                bottom = Color.FromArgb(220, 245, 255);
             }
             else if (_engine.Level == 2)
             {
-                top = Color.FromArgb(255, 120, 60);
-                bottom = Color.FromArgb(255, 210, 160);
+                top = Color.FromArgb(255, 120, 50);
+                bottom = Color.FromArgb(255, 215, 150);
             }
             else
             {
-                top = Color.FromArgb(5, 10, 30);
-                bottom = Color.FromArgb(25, 35, 70);
+                top = Color.FromArgb(8, 12, 35);
+                bottom = Color.FromArgb(30, 40, 80);
             }
 
             using (var brush = new LinearGradientBrush(
@@ -346,33 +327,31 @@ namespace Flappy_Bird.Forms
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
             }
 
-            // Солнце / луна / звёзды
             if (_engine.Level == 1)
             {
                 var sun = _assets.Get("sun.png");
-                if (sun != null) g.DrawImage(sun, 620, 40, 120, 120);
+                if (sun != null) g.DrawImage(sun, 620, 40, 140, 140);
             }
             else if (_engine.Level == 2)
             {
-                // закатное солнце
-                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Yellow)))
-                    g.FillEllipse(glow, 580, 80, 180, 180);
-                using (var sun = new SolidBrush(Color.FromArgb(255, 200, 80)))
-                    g.FillEllipse(sun, 620, 120, 100, 100);
+                using (var glow = new SolidBrush(Color.FromArgb(90, Color.Yellow)))
+                    g.FillEllipse(glow, 560, 80, 200, 200);
+                using (var sun = new SolidBrush(Color.FromArgb(255, 210, 90)))
+                    g.FillEllipse(sun, 610, 130, 100, 100);
             }
             else
             {
                 var moon = _assets.Get("moon.png");
-                if (moon != null) g.DrawImage(moon, 620, 40, 120, 120);
+                if (moon != null) g.DrawImage(moon, 620, 40, 140, 140);
 
                 var star = _assets.Get("star.png");
                 if (star != null)
                 {
                     var rnd = new Random(42);
-                    for (int i = 0; i < 40; i++)
+                    for (int i = 0; i < 50; i++)
                     {
                         int x = rnd.Next(ClientSize.Width);
-                        int y = rnd.Next(220);
+                        int y = rnd.Next(240);
                         int size = rnd.Next(8, 18);
                         g.DrawImage(star, x, y, size, size);
                     }
@@ -380,10 +359,87 @@ namespace Flappy_Bird.Forms
             }
         }
 
+        private void DrawParallax(Graphics g)
+        {
+            // Дальние облака
+            float o0 = _engine.ParallaxOffset * 0.12f % 260;
+            var cloudSoft = _assets.Get("cloud_soft.png");
+            for (int i = -1; i < 6; i++)
+            {
+                if (cloudSoft != null)
+                    g.DrawImage(cloudSoft, i * 260 - o0, 60 + (i % 2) * 30, 200, 90);
+            }
+
+            // Облака ближе
+            float o1 = _engine.ParallaxOffset * 0.2f % 260;
+            var cloud = _assets.Get("cloud.png");
+            for (int i = -1; i < 6; i++)
+            {
+                if (cloud != null)
+                    g.DrawImage(cloud, i * 260 - o1, 100, 240, 120);
+            }
+
+            // Дальние горы
+            float oFar = _engine.ParallaxOffset * 0.28f % 420;
+            var mFar = _assets.Get("mountain_far.png");
+            for (int i = -1; i < 5; i++)
+            {
+                if (mFar != null)
+                    g.DrawImage(mFar, i * 420 - oFar, ClientSize.Height - 260, 420, 220);
+            }
+
+            // Ближние горы
+            float o2 = _engine.ParallaxOffset * 0.4f % 360;
+            var mountain = _assets.Get("mountain.png");
+            for (int i = -1; i < 5; i++)
+            {
+                if (mountain != null)
+                    g.DrawImage(mountain, i * 360 - o2, ClientSize.Height - 280, 360, 260);
+            }
+
+            // Кусты
+            float o3 = _engine.ParallaxOffset * 0.6f % 220;
+            var bush = _assets.Get(_engine.Level == 3 ? "bush_dark.png" : "bush.png");
+            for (int i = -1; i < 6; i++)
+            {
+                if (bush != null)
+                    g.DrawImage(bush, i * 220 - o3, ClientSize.Height - 130, 220, 130);
+            }
+        }
+
+        private void DrawBird(Graphics g)
+        {
+            var state = g.Save();
+            g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
+            g.RotateTransform(_engine.Player.Angle);
+
+            string birdTex = "bird_0.png";
+            if (_engine.Player.WingPhase == 1) birdTex = "bird_1.png";
+            else if (_engine.Player.WingPhase == 2) birdTex = "bird_2.png";
+
+            var img = _assets.Get(birdTex);
+            float r = _engine.Player.Radius * 3.2f;
+            if (img != null)
+                g.DrawImage(img, -r / 2, -r / 2, r, r);
+            else
+            {
+                using (var body = new SolidBrush(Color.Yellow))
+                    g.FillEllipse(body, -r / 2, -r / 2, r, r);
+            }
+
+            if (_engine.Player.HasShied)
+            {
+                using (var pen = new Pen(Color.Cyan, 4))
+                    g.DrawEllipse(pen, -r / 2 - 6, -r / 2 - 6, r + 12, r + 12);
+            }
+
+            g.Restore(state);
+        }
+
         private void DrawMenu(Graphics g)
         {
-            using (var brush = new SolidBrush(Color.FromArgb(170,0,0,0)))
-                g.FillRectangle(brush,0,0,ClientSize.Width,ClientSize.Height);
+            using (var brush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
+                g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
             using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
             using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
@@ -396,13 +452,13 @@ namespace Flappy_Bird.Forms
             using (var font = new Font("Segoe UI", 12))
             using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
                 g.DrawString("Рекорд: " + _save.HighScore, font, brush, 360, 145);
-            
         }
 
         private void DrawPaused(Graphics g)
         {
-            using (var brush = new SolidBrush(Color.FromArgb(150,0,0,0)))
-                g.FillRectangle(brush,0,0,ClientSize.Width, ClientSize.Height);
+            using (var brush = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
+                g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
+
             using (var font = new Font("Segoe UI", 32, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.White))
                 g.DrawString("ПАУЗА", font, brush, 320, 260);
@@ -420,111 +476,6 @@ namespace Flappy_Bird.Forms
             using (var font = new Font("Segoe UI", 18))
             using (var brush = new SolidBrush(Color.White))
                 g.DrawString($"Счет: {_engine.Score}\nSPACE / клик - в меню", font, brush, 290, 280);
-
-        }
-
-        private void DrawParallax(Graphics g)
-        {
-            // облака
-            float o1 = _engine.ParallaxOffset * 0.2f % 220;
-            var cloud = _assets.Get("cloud.png");
-            for (int i = -1; i < 6; i++)
-            {
-                if (cloud != null)
-                    g.DrawImage(cloud, i * 220 - o1, 80, 200, 100);        
-            }
-
-            // горы
-            float o2 = _engine.ParallaxOffset * 0.35f % 300;
-            var mountain = _assets.Get("mountain.png");
-            if (mountain != null)   
-            {
-                for (int i = -1; i < 5; i++)
-                    g.DrawImage(mountain, i * 300 - (int)o2, ClientSize.Height - 200, 300, 200);
-            }
-            else
-            {
-                using (var brush = new SolidBrush(Color.FromArgb(90, Color.SlateBlue)))
-                {
-                    for (int i = -1; i < 5; i++)
-                    {
-                        g.FillPolygon(brush, new[]
-                        {
-                            new Point(i*300 - (int)o2,ClientSize.Height),
-                            new Point(i*300 +150 - (int)o2,ClientSize.Height-180),
-                            new Point(i*300 +300 - (int)o2,ClientSize.Height),
-                        });
-                    }
-                }
-            }
-
-            // кусты
-            float o3 = _engine.ParallaxOffset * 0.6f % 180;
-            var bush = _assets.Get("bush.png");
-            if (bush != null)
-            {
-                for (int i = -1; i < 7; i++)
-                    g.DrawImage(bush, i * 180 - (int)o3, ClientSize.Height - 120, 180, 120);
-            }
-            else
-            {
-                using (var brush = new SolidBrush(Color.FromArgb(120, Color.SeaGreen)))
-                {
-                    for (int i = -1; i < 7; i++)
-                    {
-                        g.FillEllipse(brush, i * 180 - (int)o3, ClientSize.Height - 90, 140, 90);
-                        g.FillEllipse(brush, i * 180+40 - (int)o3, ClientSize.Height - 70, 120, 70);
-                    }
-                }
-            }
-
-        }
-
-        private void DrawBird(Graphics g)
-        {
-            var state = g.Save();
-            g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
-            g.RotateTransform(_engine.Player.Angle);
-
-            // выбор кадра крыла
-            string birdTex = "bird_0.png";
-            if (_engine.Player.WingPhase == 1) birdTex = "bird_1.png";
-            else if (_engine.Player.WingPhase == 2) birdTex = "bird_2.png";
-
-            var img = _assets.Get(birdTex);
-            float r = _engine.Player.Radius * 2.2f;
-            if (img != null)
-            {
-                g.DrawImage(img, -r / 2, -r / 2, r, r);
-            }
-            else
-            {
-                using (var body = new SolidBrush(Color.Yellow))
-                    g.FillEllipse(body, -r / 2, -r / 2, r, r);
-            }
-
-            // щит
-            if (_engine.Player.HasShied)
-            {
-                using (var pen = new Pen(Color.Cyan, 3))
-                    g.DrawEllipse(pen, -r / 2 - 4, -r / 2 - 4, r + 8, r + 8);
-            }
-            
-            g.Restore(state);
-        }
-
-        private void InitializeComponent()
-        {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            this.SuspendLayout();
-            // 
-            // MainForm
-            // 
-            this.ClientSize = new System.Drawing.Size(284, 261);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("this.ico")));
-            this.Name = "MainForm";
-            this.ResumeLayout(false);
-
         }
     }
 }
