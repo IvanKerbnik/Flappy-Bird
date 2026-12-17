@@ -27,6 +27,7 @@ namespace Flappy_Bird.Forms
 
         private Label _lblScore, _lblLevel, _lblHigh;
         private Button _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnExit;
+        private Button _btnShop;
 
         public MainForm()
         {
@@ -56,7 +57,13 @@ namespace Flappy_Bird.Forms
 
             _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
-            _engine.OnHit += () => { _sound.PlayHit(); _shakeTime = 0.4f; };
+            _engine.OnHit += () =>
+            {
+                _sound.PlayHit();
+                _shakeTime = 0.4f;
+                _save.Coins += _engine.Score;
+                _save.Save();
+            };
 
             _lblScore = new Label
             {
@@ -127,6 +134,10 @@ namespace Flappy_Bird.Forms
             _btnExit = MakeButton("✖  Выход", 300, 450, 200, 42, Color.FromArgb(220, 60, 50), btnFont);
             _btnExit.Click += (s, e) => Application.Exit();
 
+            _btnShop = MakeButton("🛒  Магазин", 300, 445, 200, 42, Color.FromArgb(150, 90, 200), btnFont);
+            _btnShop.Click += (s, e) => OpenShop();
+            Controls.Add(_btnShop);
+
             Controls.AddRange(new Control[] { _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnExit });
         }
 
@@ -170,6 +181,7 @@ namespace Flappy_Bird.Forms
             _btnLvl3.Visible = visible;
             _btnSettings.Visible = visible;
             _btnExit.Visible = visible;
+            _btnShop.Visible = visible;
 
             _btnLvl2.Enabled = _save.UnblockLevel >= 2;
             _btnLvl3.Enabled = _save.UnblockLevel >= 3;
@@ -177,6 +189,14 @@ namespace Flappy_Bird.Forms
             _lblScore.Visible = !visible;
             _lblLevel.Visible = !visible;
             _lblHigh.Visible = !visible;
+        }
+
+        private void OpenShop()
+        {
+            using (var sf = new ShopForm(_save, _assets))
+            {
+                sf.ShowDialog();
+            }
         }
 
         private void OnMouseClick(object sender, MouseEventArgs e)
@@ -504,7 +524,7 @@ namespace Flappy_Bird.Forms
             if (_engine.Player.WingPhase == 1) birdTex = "bird_1.png";
             else if (_engine.Player.WingPhase == 2) birdTex = "bird_2.png";
 
-            var img = _assets.Get(birdTex);
+            var img = _assets.GenerateBirdForSkin(_save.SelectedSkin, _engine.Player.WingPhase);
             float r = _engine.Player.Radius * 3.2f;
             if (img != null)
                 g.DrawImage(img, -r / 2, -r / 2, r, r);

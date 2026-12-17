@@ -9,7 +9,7 @@ namespace Flappy_Bird.Forms
     /// <summary>
     /// Магазин скинов за накопленные монеты.
     /// </summary>
-    public class ShopForm : Form
+    public partial class ShopForm : Form
     {
         private readonly GameSaveData _save;
         private readonly AssetManager _assets;
