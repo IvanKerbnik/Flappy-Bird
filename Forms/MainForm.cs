@@ -45,6 +45,7 @@ namespace Flappy_Bird.Forms
             _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
             _engine.OnHit += () => _sound.PlayHit();
+            _engine.OnNewHighScore += () => _sound.PlayScore();
 
             _lblScore = new Label { ForeColor = Color.White, Font = new Font("Arial", 16, FontStyle.Bold), Location = new Point(20, 20), AutoSize = true };
             _lblLevel = new Label { ForeColor = Color.Yellow, Font = new Font("Arial", 14, FontStyle.Bold), Location = new Point(20, 60), AutoSize = true };
@@ -232,7 +233,7 @@ namespace Flappy_Bird.Forms
                 if (moon != null) g.DrawImage(moon, 620, 40, 120, 120);
 
                 // звезды
-                var star = _assets.Get("star,png");
+                var star = _assets.Get("star.png");
                 if(star!= null)
                 {
                     var rnd = new Random(42);
@@ -337,45 +338,45 @@ namespace Flappy_Bird.Forms
             g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
             g.RotateTransform(_engine.Player.Angle);
 
-            float r = _engine.Player.Radius;
+            // выбор кадра крыла
+            string birdTex = "bird_0.png";
+            if (_engine.Player.WingPhase == 1) birdTex = "bird_1.png";
+            else if (_engine.Player.WingPhase == 2) birdTex = "bird_2.png";
 
-            using (var body = new SolidBrush(Color.Yellow))
+            var img = _assets.Get(birdTex);
+            float r = _engine.Player.Radius * 2.2f;
+            if (img != null)
             {
-                g.FillEllipse(body,-r,-r,r*2,r*2);
-
+                g.DrawImage(img, -r / 2, -r / 2, r, r);
+            }
+            else
+            {
+                using (var body = new SolidBrush(Color.Yellow))
+                    g.FillEllipse(body, -r / 2, -r / 2, r, r);
             }
 
-            using (var wing = new SolidBrush(Color.Orange))
-            {
-                float wingY = _engine.Player.WingPhase == 1 ? -r * 0.4f : r * 0.1f;
-                g.FillEllipse(wing, -r*0.8f, wingY, r * 1.1f, r * 0.5f);
-
-            }
-
-            using (var eye = new SolidBrush(Color.Black))
-            {
-                g.FillEllipse(eye, r*0.2f, -r * 0.6f, r*0.4f, r * 0.4f);
-
-            }
-
-            using (var beak = new SolidBrush(Color.Orange))
-            {
-                g.FillPolygon(beak, new[] {
-                    new Point((int)(r*0.9f),(int)(-r*0.15f)),
-                    new Point((int)(r*1.6f),(int)(r*0.1f)),
-                    new Point((int)(r*0.9f),(int)(r*0.35f))
-                    });
-            }
-
+            // щит
             if (_engine.Player.HasShied)
             {
                 using (var pen = new Pen(Color.Cyan, 3))
-                {
-                    g.DrawEllipse(pen, -r - 4, -r - 4, r * 2 + 8, r * 2 + 8);
-                }
+                    g.DrawEllipse(pen, -r / 2 - 4, -r / 2 - 4, r + 8, r + 8);
             }
+            
             g.Restore(state);
         }
-        
+
+        private void InitializeComponent()
+        {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
+            this.SuspendLayout();
+            // 
+            // MainForm
+            // 
+            this.ClientSize = new System.Drawing.Size(284, 261);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.ico")));
+            this.Name = "MainForm";
+            this.ResumeLayout(false);
+
+        }
     }
 }
