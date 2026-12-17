@@ -210,7 +210,7 @@ namespace Flappy_Bird.Core
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                // Земля с плавным градиентом
+                // Земля с градиентом
                 using (var brush = new LinearGradientBrush(
                     new Rectangle(0, 20, 400, 100),
                     Color.FromArgb(110, 75, 40),
@@ -220,7 +220,7 @@ namespace Flappy_Bird.Core
                     g.FillRectangle(brush, 0, 20, 400, 100);
                 }
 
-                // Верхняя кромка земли — трава (мягкие волны)
+                // Трава (верхняя кромка) — синусоида, но без обрыва на краях
                 using (var grassTop = new LinearGradientBrush(
                     new Rectangle(0, 0, 400, 40),
                     Color.FromArgb(80, 200, 80),
@@ -229,32 +229,34 @@ namespace Flappy_Bird.Core
                 {
                     var pts = new List<Point>();
                     pts.Add(new Point(0, 40));
-                    for (int x = 0; x <= 400; x += 20)
+                    for (int x = 0; x <= 400; x += 10)
                     {
-                        int y = 20 + (int)(Math.Sin(x * 0.08) * 6) + (int)(Math.Cos(x * 0.17) * 4);
+                        // Период 400, чтобы на стыке было одинаково
+                        int y = 20 + (int)(Math.Sin(x * Math.PI * 2 / 400.0 * 3) * 5)
+                                   + (int)(Math.Cos(x * Math.PI * 2 / 400.0 * 5) * 3);
                         pts.Add(new Point(x, y));
                     }
                     pts.Add(new Point(400, 40));
                     g.FillPolygon(grassTop, pts.ToArray());
                 }
 
-                // Травинки (редкие, аккуратные)
+                // Травинки (редкие, по всей ширине, без резких выбросов)
                 using (var blade = new Pen(Color.FromArgb(90, 220, 90), 2))
                 {
                     for (int i = 0; i < 40; i++)
                     {
                         int x = i * 10 + 5;
-                        int baseY = 26 + (int)(Math.Sin(x * 0.08) * 4);
+                        int baseY = 26 + (int)(Math.Sin(x * Math.PI * 2 / 400.0 * 3) * 4);
                         int h = 6 + (i % 3) * 3;
                         g.DrawLine(blade, x, baseY, x + (i % 2 == 0 ? 2 : -2), baseY - h);
                     }
                 }
 
-                // Камешки в земле
+                // Камешки
                 var rnd = new Random(7);
-                for (int i = 0; i < 25; i++)
+                for (int i = 0; i < 30; i++)
                 {
-                    int x = rnd.Next(10, 390);
+                    int x = rnd.Next(5, 395);
                     int y = rnd.Next(50, 110);
                     int r = rnd.Next(2, 5);
                     using (var rock = new SolidBrush(Color.FromArgb(50, Color.Black)))

@@ -240,8 +240,12 @@ namespace Flappy_Bird.Forms
                 var p = _snow[i];
                 p.X -= 40 * dt;
                 p.Y += 60 * dt;
+
                 if (p.Y > ClientSize.Height || p.X < 0)
-                    p = new PointF(ClientSize.Width, 0);
+                {
+                    // Пересоздаём в случайном месте сверху/справа по всей ширине
+                    p = new PointF(_rnd.Next(ClientSize.Width), -_rnd.Next(20, 80));
+                }
                 _snow[i] = p;
             }
 
@@ -482,8 +486,11 @@ namespace Flappy_Bird.Forms
             var ground = _assets.Get("ground.png");
             if (ground != null)
             {
-                for (int i = -1; i < 4; i++)
-                    g.DrawImage(ground, i * 400 - oGround, ClientSize.Height - 120, 400, 120);
+                // Рисуем с перекрытием в 1 пиксель, чтобы не было щелей
+                for (int i = -1; i < 5; i++)
+                {
+                    g.DrawImage(ground, i * 399 - oGround, ClientSize.Height - 120, 400, 120);
+                }
             }
         }
 
