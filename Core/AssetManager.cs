@@ -53,6 +53,11 @@ namespace Flappy_Bird.Core
             Save("shield.png", GenerateShield());
             Save("small.png", GenerateSmall());
             Save("particle.png", GenerateParticle());
+            Save("ground.png", GenerateGround());
+            Save("grass.png", GenerateGrass());
+            Save("fog.png", GenerateFog());
+            Save("snow.png", GenerateSnow());
+            Save("spark.png", GenerateSpark());
         }
 
         private void Save(string name, Bitmap bmp)
@@ -184,6 +189,89 @@ namespace Flappy_Bird.Core
                     for (int y = 20; y < 128; y += 26)
                         g.DrawLine(line, 10, y, 80, y);
                 }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateGround()
+        {
+            var bmp = new Bitmap(200, 80);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.Transparent);
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 200, 80),
+                    Color.FromArgb(160, 120, 70), Color.FromArgb(100, 70, 30), 90f))
+                    g.FillRectangle(brush, 0, 0, 200, 80);
+                using (var pen = new Pen(Color.FromArgb(60, Color.Black), 2))
+                {
+                    for (int i = 0; i < 200; i += 15)
+                        g.DrawLine(pen, i, 0, i + 5, 80);
+                }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateGrass()
+        {
+            var bmp = new Bitmap(120, 40);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var brush = new SolidBrush(Color.FromArgb(60, 180, 60)))
+                {
+                    for (int i = 0; i < 120; i += 8)
+                    {
+                        g.FillPolygon(brush, new[]
+                        {
+                    new Point(i, 40), new Point(i + 4, 15), new Point(i + 8, 40)
+                });
+                    }
+                }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateFog()
+        {
+            var bmp = new Bitmap(400, 100);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 400, 100),
+                    Color.FromArgb(0, Color.White), Color.FromArgb(60, Color.White), 90f))
+                {
+                    g.FillEllipse(brush, 0, 20, 400, 80);
+                }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateSnow()
+        {
+            var bmp = new Bitmap(8, 8);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
+                    g.FillEllipse(brush, 1, 1, 6, 6);
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateSpark()
+        {
+            var bmp = new Bitmap(12, 12);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var brush = new SolidBrush(Color.FromArgb(255, 255, 200)))
+                    g.FillEllipse(brush, 4, 4, 4, 4);
+                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Yellow)))
+                    g.FillEllipse(glow, 0, 0, 12, 12);
             }
             return bmp;
         }
@@ -448,7 +536,7 @@ namespace Flappy_Bird.Core
             return bmp;
         }
 
-        // ---------- Бонусы ----------
+        // бонусы
         private Bitmap GenerateCoin()
         {
             var bmp = new Bitmap(36, 36);
