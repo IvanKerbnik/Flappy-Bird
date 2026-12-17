@@ -266,6 +266,123 @@ namespace Flappy_Bird.Core
             return bmp;
         }
 
+        /// <summary>Названия скинов (вдохновлены кино).</summary>
+        private static readonly string[] SkinNames =
+        {
+    "Классика",
+    "Железный",
+    "Тёмный рыцарь",
+    "Криптонианец",
+    "Зелёный лучник",
+    "Алый паук",
+    "Золотой бог",
+    "Ледяной титан",
+    "Огненный демон",
+    "Теневой ниндзя"
+};
+
+        /// <summary>Цвета скинов: основной и акцент.</summary>
+        private static readonly Color[][] SkinColors =
+        {
+    new[] { Color.FromArgb(255, 220, 60),  Color.FromArgb(255, 140, 30) }, // Классика
+    new[] { Color.FromArgb(200, 40, 40),   Color.FromArgb(255, 210, 60) }, // Железный (красно-золотой)
+    new[] { Color.FromArgb(40, 45, 60),    Color.FromArgb(20, 20, 30) },   // Тёмный рыцарь
+    new[] { Color.FromArgb(40, 90, 200),   Color.FromArgb(200, 30, 30) },  // Криптонианец (сине-красный)
+    new[] { Color.FromArgb(40, 160, 70),   Color.FromArgb(20, 90, 40) },   // Зелёный лучник
+    new[] { Color.FromArgb(200, 30, 40),   Color.FromArgb(40, 60, 160) },  // Алый паук
+    new[] { Color.FromArgb(255, 200, 40),  Color.FromArgb(200, 140, 0) },  // Золотой бог
+    new[] { Color.FromArgb(150, 220, 255), Color.FromArgb(60, 130, 200) }, // Ледяной титан
+    new[] { Color.FromArgb(255, 100, 40),  Color.FromArgb(180, 30, 0) },   // Огненный демон
+    new[] { Color.FromArgb(70, 70, 100),   Color.FromArgb(20, 20, 40) }    // Теневой ниндзя
+};
+
+        /// <summary>Количество скинов.</summary>
+        public int SkinCount => SkinColors.Length;
+
+        /// <summary>Имя скина по индексу.</summary>
+        public string GetSkinName(int index)
+        {
+            if (index < 0 || index >= SkinNames.Length) return "Скин";
+            return SkinNames[index];
+        }
+
+        /// <summary>Цена скина по индексу (0 — бесплатный).</summary>
+        public static int GetSkinPrice(int index)
+        {
+            return index == 0 ? 0 : 20 + index * 15;
+        }
+
+        /// <summary>Генерирует птицу под скин и фазу крыла.</summary>
+        public Bitmap GenerateBirdForSkin(int skinIndex, int wingPhase)
+        {
+            if (skinIndex < 0 || skinIndex >= SkinColors.Length) skinIndex = 0;
+            var main = SkinColors[skinIndex][0];
+            var accent = SkinColors[skinIndex][1];
+
+            string key = $"bird_skin{skinIndex}_{wingPhase}.png";
+            if (_cache.TryGetValue(key, out var cached)) return cached;
+
+            var bmp = new Bitmap(96, 96);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+
+                using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+                    g.FillEllipse(shadow, 14, 30, 68, 50);
+
+                using (var body = new LinearGradientBrush(new Rectangle(10, 14, 72, 62), main, accent, 90f))
+                    g.FillEllipse(body, 12, 18, 68, 56);
+
+                using (var shine = new SolidBrush(Color.FromArgb(120, Color.White)))
+                    g.FillEllipse(shine, 26, 24, 28, 16);
+
+                g.FillEllipse(Brushes.White, 54, 28, 22, 22);
+                g.FillEllipse(Brushes.Black, 62, 34, 10, 10);
+                g.FillEllipse(Brushes.White, 65, 36, 4, 4);
+
+                using (var beak = new LinearGradientBrush(new Rectangle(72, 44, 22, 18), main, accent, 90f))
+                    g.FillPolygon(beak, new[] { new Point(72, 44), new Point(94, 52), new Point(72, 62) });
+
+                int wingY = wingPhase == 0 ? 40 : wingPhase == 1 ? 26 : 52;
+                using (var wing = new LinearGradientBrush(new Rectangle(10, wingY, 40, 26), main, accent, 45f))
+                    g.FillEllipse(wing, 12, wingY, 42, 28);
+                using (var wingEdge = new Pen(Color.FromArgb(180, accent), 2))
+                    g.DrawEllipse(wingEdge, 12, wingY, 42, 28);
+
+                // Если скин 1 (Железный) — добавим блик-маску
+                if (skinIndex == 1)
+                {
+                    using (var mask = new SolidBrush(Color.FromArgb(120, Color.Gold)))
+                        g.FillRectangle(mask, 20, 36, 50, 8);
+                }
+                // Тёмный рыцарь — плащ/уши
+                if (skinIndex == 2)
+                {
+                    using (var cape = new SolidBrush(Color.FromArgb(180, Color.Black)))
+                        g.FillPolygon(cape, new[] { new Point(10, 40), new Point(30, 14), new Point(40, 44) });
+                }
+                // Алый паук — паутинка
+                if (skinIndex == 5)
+                {
+                    using (var web = new Pen(Color.FromArgb(180, Color.White), 1))
+                    {
+                        g.DrawLine(web, 20, 30, 40, 50);
+                        g.DrawLine(web, 40, 30, 20, 50);
+                    }
+                }
+                // Теневой ниндзя — повязка
+                if (skinIndex == 9)
+                {
+                    using (var band = new SolidBrush(Color.FromArgb(200, Color.Red)))
+                        g.FillRectangle(band, 50, 30, 30, 6);
+                }
+            }
+
+            _cache[key] = bmp;
+            return bmp;
+        }
+
         private Bitmap GenerateGrass()
         {
             var bmp = new Bitmap(240, 60);
