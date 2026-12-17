@@ -488,17 +488,32 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
-            using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
+            // Заголовок с тенью — центрируем по ширине окна
             using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
-                g.DrawString("FLAPPY BIRD", font, shadow, 223, 83);
+            {
+                string title = "FLAPPY BIRD";
+                var size = g.MeasureString(title, font);
+                float x = (ClientSize.Width - size.Width) / 2f;
+                float y = 80f;
 
-            using (var brush = new SolidBrush(Color.White))
-            using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
-                g.DrawString("FLAPPY BIRD", font, brush, 220, 80);
+                using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
+                    g.DrawString(title, font, shadow, x + 3, y + 3);
 
+                using (var brush = new SolidBrush(Color.White))
+                    g.DrawString(title, font, brush, x, y);
+            }
+
+            // Рекорд — тоже по центру
             using (var font = new Font("Segoe UI", 12))
-            using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
-                g.DrawString("Рекорд: " + _save.HighScore, font, brush, 360, 145);
+            {
+                string rec = "Рекорд: " + _save.HighScore;
+                var size = g.MeasureString(rec, font);
+                float x = (ClientSize.Width - size.Width) / 2f;
+                float y = 150f;
+
+                using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
+                    g.DrawString(rec, font, brush, x, y);
+            }
         }
 
         private void DrawPaused(Graphics g)
