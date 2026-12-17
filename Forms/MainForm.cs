@@ -41,6 +41,14 @@ namespace Flappy_Bird.Forms
             StartPosition = FormStartPosition.CenterScreen;
 
             _assets = new AssetManager();
+            try
+            {
+                if (System.IO.File.Exists("this.ico"))
+                    Icon = new Icon("this.ico");
+                else
+                    Icon = _assets.GenerateAppIcon();
+            }
+            catch { }
             _save = GameSaveData.Load();
             _sound = new SoundManager { Volume = _save.Volume };
             _engine = new GameEngine(_save);

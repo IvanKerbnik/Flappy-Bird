@@ -67,6 +67,15 @@ namespace Flappy_Bird.Core
             _cache[name] = bmp;
         }
 
+        /// <summary>
+        /// Создает иконку окна из спрайта птицы.
+        /// </summary>
+        public Icon GenerateAppIcon()
+        {
+            var bmp = GenerateBird(1);
+            var hIcon = bmp.GetHicon();
+            return Icon.FromHandle(hIcon);
+        }
         /// <summary>Получить текстуру по имени.</summary>
         public Bitmap Get(string name)
         {
@@ -195,17 +204,61 @@ namespace Flappy_Bird.Core
 
         private Bitmap GenerateGround()
         {
-            var bmp = new Bitmap(200, 80);
+            var bmp = new Bitmap(400, 120);
             using (var g = Graphics.FromImage(bmp))
             {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 200, 80),
-                    Color.FromArgb(160, 120, 70), Color.FromArgb(100, 70, 30), 90f))
-                    g.FillRectangle(brush, 0, 0, 200, 80);
-                using (var pen = new Pen(Color.FromArgb(60, Color.Black), 2))
+
+                // Земля с плавным градиентом
+                using (var brush = new LinearGradientBrush(
+                    new Rectangle(0, 20, 400, 100),
+                    Color.FromArgb(110, 75, 40),
+                    Color.FromArgb(60, 40, 20),
+                    90f))
                 {
-                    for (int i = 0; i < 200; i += 15)
-                        g.DrawLine(pen, i, 0, i + 5, 80);
+                    g.FillRectangle(brush, 0, 20, 400, 100);
+                }
+
+                // Верхняя кромка земли — трава (мягкие волны)
+                using (var grassTop = new LinearGradientBrush(
+                    new Rectangle(0, 0, 400, 40),
+                    Color.FromArgb(80, 200, 80),
+                    Color.FromArgb(30, 110, 40),
+                    90f))
+                {
+                    var pts = new List<Point>();
+                    pts.Add(new Point(0, 40));
+                    for (int x = 0; x <= 400; x += 20)
+                    {
+                        int y = 20 + (int)(Math.Sin(x * 0.08) * 6) + (int)(Math.Cos(x * 0.17) * 4);
+                        pts.Add(new Point(x, y));
+                    }
+                    pts.Add(new Point(400, 40));
+                    g.FillPolygon(grassTop, pts.ToArray());
+                }
+
+                // Травинки (редкие, аккуратные)
+                using (var blade = new Pen(Color.FromArgb(90, 220, 90), 2))
+                {
+                    for (int i = 0; i < 40; i++)
+                    {
+                        int x = i * 10 + 5;
+                        int baseY = 26 + (int)(Math.Sin(x * 0.08) * 4);
+                        int h = 6 + (i % 3) * 3;
+                        g.DrawLine(blade, x, baseY, x + (i % 2 == 0 ? 2 : -2), baseY - h);
+                    }
+                }
+
+                // Камешки в земле
+                var rnd = new Random(7);
+                for (int i = 0; i < 25; i++)
+                {
+                    int x = rnd.Next(10, 390);
+                    int y = rnd.Next(50, 110);
+                    int r = rnd.Next(2, 5);
+                    using (var rock = new SolidBrush(Color.FromArgb(50, Color.Black)))
+                        g.FillEllipse(rock, x, y, r, r);
                 }
             }
             return bmp;
@@ -213,19 +266,35 @@ namespace Flappy_Bird.Core
 
         private Bitmap GenerateGrass()
         {
-            var bmp = new Bitmap(120, 40);
+            var bmp = new Bitmap(240, 60);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new SolidBrush(Color.FromArgb(60, 180, 60)))
+
+                // Мягкий кустик травы (не щётка!)
+                using (var brush = new LinearGradientBrush(
+                    new Rectangle(0, 10, 240, 50),
+                    Color.FromArgb(90, 210, 90),
+                    Color.FromArgb(25, 100, 35),
+                    90f))
                 {
-                    for (int i = 0; i < 120; i += 8)
+                    for (int i = 0; i < 12; i++)
                     {
-                        g.FillPolygon(brush, new[]
-                        {
-                    new Point(i, 40), new Point(i + 4, 15), new Point(i + 8, 40)
-                });
+                        int cx = i * 20 + 10;
+                        int w = 26;
+                        int h = 22 + (i % 3) * 4;
+                        g.FillEllipse(brush, cx - w / 2, 60 - h, w, h);
+                    }
+                }
+
+                // Мелкие травинки сверху
+                using (var blade = new Pen(Color.FromArgb(110, 230, 110), 2))
+                {
+                    for (int i = 0; i < 30; i++)
+                    {
+                        int x = i * 8 + 4;
+                        g.DrawLine(blade, x, 40, x + (i % 2 == 0 ? 3 : -3), 28 - (i % 3) * 2);
                     }
                 }
             }
@@ -234,15 +303,61 @@ namespace Flappy_Bird.Core
 
         private Bitmap GenerateFog()
         {
-            var bmp = new Bitmap(400, 100);
+            var bmp = new Bitmap(400, 120);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 400, 100),
-                    Color.FromArgb(0, Color.White), Color.FromArgb(60, Color.White), 90f))
+
+                using (var brush = new LinearGradientBrush(
+                    new Rectangle(0, 0, 400, 120),
+                    Color.FromArgb(0, Color.White),
+                    Color.FromArgb(45, Color.White),
+                    90f))
                 {
-                    g.FillEllipse(brush, 0, 20, 400, 80);
+                    g.FillEllipse(brush, 0, 30, 400, 90);
+                    g.FillEllipse(brush, 40, 50, 320, 70);
+                }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateMountainFar()
+        {
+            var bmp = new Bitmap(500, 260);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+
+                // Плавные далёкие горы
+                using (var brush = new LinearGradientBrush(
+                    new Rectangle(0, 0, 500, 260),
+                    Color.FromArgb(110, 130, 200),
+                    Color.FromArgb(50, 70, 140),
+                    90f))
+                {
+                    var pts = new List<Point>
+            {
+                new Point(0, 260),
+                new Point(80, 150),
+                new Point(160, 200),
+                new Point(250, 110),
+                new Point(340, 190),
+                new Point(420, 140),
+                new Point(500, 260)
+            };
+                    g.FillPolygon(brush, pts.ToArray());
+                }
+
+                // Лёгкая дымка сверху
+                using (var haze = new LinearGradientBrush(
+                    new Rectangle(0, 0, 500, 100),
+                    Color.FromArgb(80, Color.White),
+                    Color.FromArgb(0, Color.White),
+                    90f))
+                {
+                    g.FillRectangle(haze, 0, 0, 500, 100);
                 }
             }
             return bmp;
@@ -401,25 +516,6 @@ namespace Flappy_Bird.Core
             return bmp;
         }
 
-        private Bitmap GenerateMountainFar()
-        {
-            var bmp = new Bitmap(420, 220);
-            using (var g = Graphics.FromImage(bmp))
-            {
-                g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 420, 220),
-                    Color.FromArgb(90, 110, 170), Color.FromArgb(30, 45, 100), 90f))
-                {
-                    g.FillPolygon(brush, new[]
-                    {
-                        new Point(0, 220), new Point(120, 70), new Point(220, 140),
-                        new Point(320, 40), new Point(420, 220)
-                    });
-                }
-            }
-            return bmp;
-        }
-
         // ---------- Кусты ----------
         private Bitmap GenerateBush()
         {
@@ -561,15 +657,6 @@ namespace Flappy_Bird.Core
                     g.DrawEllipse(inner, 8, 8, 20, 20);
             }
             return bmp;
-        }
-        /// <summary>
-        /// Создает иконку окна из спрайта птицы.
-        /// </summary>
-        public Icon GenerateAppIcon()
-        {
-            var bmp = GenerateBird(1);
-            var hIcon = bmp.GetHicon();
-            return Icon.FromHandle(hIcon);
         }
 
         private Bitmap GenerateShield()
