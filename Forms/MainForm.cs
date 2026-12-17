@@ -277,8 +277,9 @@ namespace Flappy_Bird.Forms
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
-            DrawParallax(g);
             DrawBackground(g);
+            DrawParallax(g);
+           
 
             // трубы с текстурами
             foreach (var pipe in _engine.Pipes)
