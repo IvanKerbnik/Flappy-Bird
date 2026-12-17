@@ -423,55 +423,67 @@ namespace Flappy_Bird.Forms
 
         private void DrawParallax(Graphics g)
         {
-            float o0 = _engine.ParallaxOffset * 0.12f % 260;
+            // 1. Дальние облака (самые медленные)
+            float o0 = _engine.ParallaxOffset * 0.08f % 300;
             var cloudSoft = _assets.Get("cloud_soft.png");
-            for (int i = -1; i < 6; i++)
-                if (cloudSoft != null)
-                    g.DrawImage(cloudSoft, i * 260 - o0, 60 + (i % 2) * 30, 200, 90);
+            if (cloudSoft != null)
+            {
+                for (int i = -1; i < 6; i++)
+                    g.DrawImage(cloudSoft, i * 300 - o0, 50 + (i % 2) * 40, 240, 110);
+            }
 
-            float o1 = _engine.ParallaxOffset * 0.2f % 260;
+            // 2. Облака ближе
+            float o1 = _engine.ParallaxOffset * 0.15f % 280;
             var cloud = _assets.Get("cloud.png");
-            for (int i = -1; i < 6; i++)
-                if (cloud != null)
-                    g.DrawImage(cloud, i * 260 - o1, 100, 240, 120);
+            if (cloud != null)
+            {
+                for (int i = -1; i < 6; i++)
+                    g.DrawImage(cloud, i * 280 - o1, 90, 240, 120);
+            }
 
-            float oFar = _engine.ParallaxOffset * 0.28f % 420;
+            // 3. Далёкие горы
+            float oFar = _engine.ParallaxOffset * 0.22f % 500;
             var mFar = _assets.Get("mountain_far.png");
-            for (int i = -1; i < 5; i++)
-                if (mFar != null)
-                    g.DrawImage(mFar, i * 420 - oFar, ClientSize.Height - 260, 420, 220);
+            if (mFar != null)
+            {
+                for (int i = -1; i < 5; i++)
+                    g.DrawImage(mFar, i * 500 - oFar, ClientSize.Height - 360, 500, 260);
+            }
 
-            float o2 = _engine.ParallaxOffset * 0.4f % 360;
+            // 4. Ближние горы
+            float o2 = _engine.ParallaxOffset * 0.35f % 360;
             var mountain = _assets.Get("mountain.png");
-            for (int i = -1; i < 5; i++)
-                if (mountain != null)
-                    g.DrawImage(mountain, i * 360 - o2, ClientSize.Height - 280, 360, 260);
+            if (mountain != null)
+            {
+                for (int i = -1; i < 5; i++)
+                    g.DrawImage(mountain, i * 360 - o2, ClientSize.Height - 300, 360, 260);
+            }
 
-            // Туман
-            float oFog = _engine.ParallaxOffset * 0.45f % 400;
+            // 5. Туман между горами и кустами
+            float oFog = _engine.ParallaxOffset * 0.42f % 400;
             var fog = _assets.Get("fog.png");
             if (fog != null)
             {
                 for (int i = -1; i < 4; i++)
-                    g.DrawImage(fog, i * 400 - oFog, ClientSize.Height - 160, 400, 100);
+                    g.DrawImage(fog, i * 400 - oFog, ClientSize.Height - 210, 400, 120);
             }
 
-            float o3 = _engine.ParallaxOffset * 0.6f % 220;
+            // 6. Кусты
+            float o3 = _engine.ParallaxOffset * 0.55f % 220;
             var bush = _assets.Get(_engine.Level == 3 ? "bush_dark.png" : "bush.png");
-            for (int i = -1; i < 6; i++)
-                if (bush != null)
-                    g.DrawImage(bush, i * 220 - o3, ClientSize.Height - 130, 220, 130);
-
-            // Земля + трава
-            float oGround = _engine.ParallaxOffset * 0.8f % 200;
-            var ground = _assets.Get("ground.png");
-            var grass = _assets.Get("grass.png");
-            for (int i = -1; i < 6; i++)
+            if (bush != null)
             {
-                if (ground != null)
-                    g.DrawImage(ground, i * 200 - oGround, ClientSize.Height - 60, 200, 60);
-                if (grass != null)
-                    g.DrawImage(grass, i * 120 - (oGround * 1.2f), ClientSize.Height - 90, 120, 40);
+                for (int i = -1; i < 6; i++)
+                    g.DrawImage(bush, i * 220 - o3, ClientSize.Height - 170, 220, 130);
+            }
+
+            // 7. Земля (единый слой с травой)
+            float oGround = _engine.ParallaxOffset * 0.75f % 400;
+            var ground = _assets.Get("ground.png");
+            if (ground != null)
+            {
+                for (int i = -1; i < 4; i++)
+                    g.DrawImage(ground, i * 400 - oGround, ClientSize.Height - 120, 400, 120);
             }
         }
 
