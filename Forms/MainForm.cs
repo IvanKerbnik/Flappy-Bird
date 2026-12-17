@@ -46,7 +46,7 @@ namespace Flappy_Bird.Forms
             _engine = new GameEngine(_save);
             _engine.State = GameState.Menu;
 
-            _engine.OnFlap += () => { _sound.PlayFlap(); SpawnSparks(); };
+            _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
             _engine.OnHit += () => { _sound.PlayHit(); _shakeTime = 0.4f; };
 
@@ -237,14 +237,6 @@ namespace Flappy_Bird.Forms
                 _snow[i] = p;
             }
 
-            for (int i = _sparks.Count - 1; i >= 0; i--)
-            {
-                var p = _sparks[i];
-                p.Y -= 80 * dt;
-                _sparks[i] = p;
-                if (p.Y < -10) _sparks.RemoveAt(i);
-            }
-
             if (_shakeTime > 0) _shakeTime -= dt;
 
             _engine.Update(dt, ClientSize.Width, ClientSize.Height);
@@ -314,7 +306,6 @@ namespace Flappy_Bird.Forms
                 }
             }
 
-            DrawSparks(g);
             DrawBird(g);
 
             if (_engine.State == GameState.Menu) DrawMenu(g);
