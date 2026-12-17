@@ -68,5 +68,27 @@ namespace Flappy_Bird.Models
                 System.Diagnostics.Debug.WriteLine($"Ошибка сохранения: {ex.Message}");
             }
         }
+        /// <summary>Накопленные монеты для магазина.</summary>
+        public int Coins { get; set; } = 0;
+
+        /// <summary>Индекс выбранного скина.</summary>
+        public int SelectedSkin { get; set; } = 0;
+
+        /// <summary>Список купленных скинов (индексы).</summary>
+        public List<int> UnlockedSkins { get; set; } = new List<int> { 0 };
+
+        /// <summary>Проверяет, куплен ли скин.</summary>
+        public bool IsSkinUnlocked(int index) => UnlockedSkins.Contains(index);
+
+        /// <summary>Покупает скин, если хватает монет.</summary>
+        public bool TryBuySkin(int index, int price)
+        {
+            if (IsSkinUnlocked(index)) return true;
+            if (Coins < price) return false;
+            Coins -= price;
+            UnlockedSkins.Add(index);
+            Save();
+            return true;
+        }
     }
 }
