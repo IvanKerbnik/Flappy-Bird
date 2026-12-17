@@ -474,6 +474,15 @@ namespace Flappy_Bird.Core
             }
             return bmp;
         }
+        /// <summary>
+        /// Создает иконку окна из спрайта птицы.
+        /// </summary>
+        public Icon GenerateAppIcon()
+        {
+            var bmp = GenerateBird(1);
+            var hIcon = bmp.GetHicon();
+            return Icon.FromHandle(hIcon);
+        }
 
         private Bitmap GenerateShield()
         {
