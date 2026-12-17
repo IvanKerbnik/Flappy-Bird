@@ -1,11 +1,9 @@
-﻿using System;
+﻿using Flappy_Bird.Core;
+using Flappy_Bird.Models;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO.Pipelines;
-using System.Runtime.InteropServices.WindowsRuntime;
 using System.Windows.Forms;
-using Flappy_Bird.Core;
-using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
@@ -19,11 +17,19 @@ namespace Flappy_Bird.Forms
         private GameSaveData _save;
         private Timer _timer;
         private DateTime _last;
+        private readonly AssetManager _assets;
 
         private Label _lblScore;
         private Label _lblLevel;
         private Label _lblHigh;
-        private readonly AssetManager _assets;
+
+        private Button _btnPlay;
+        private Button _btnLvl1;
+        private Button _btnLvl2;
+        private Button _btnLvl3;
+        private Button _btnSettings;
+        private Button _btnExit;
+
 
         /// <summary>
         /// Конструктор формы.
@@ -31,44 +37,151 @@ namespace Flappy_Bird.Forms
         public MainForm()
         {
             Text = "Flappy Bird";
-            Size = new Size(800, 600);
+            ClientSize = new Size(800, 600);
+            MinimumSize = new Size(800, 600);
+            MaximizeBox = false;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             DoubleBuffered = true;
             BackColor = Color.SkyBlue;
             KeyPreview = true;
             StartPosition = FormStartPosition.CenterScreen;
 
+            _assets = new AssetManager();
             _save = GameSaveData.Load();
             _sound = new SoundManager { Volume = _save.Volume };
             _engine = new GameEngine(_save);
             _engine.State = GameState.Menu;
+
 
             _engine.OnFlap += () => _sound.PlayFlap();
             _engine.OnScore += () => _sound.PlayScore();
             _engine.OnHit += () => _sound.PlayHit();
             _engine.OnNewHighScore += () => _sound.PlayScore();
 
-            _lblScore = new Label { ForeColor = Color.White, Font = new Font("Arial", 16, FontStyle.Bold), Location = new Point(20, 20), AutoSize = true };
-            _lblLevel = new Label { ForeColor = Color.Yellow, Font = new Font("Arial", 14, FontStyle.Bold), Location = new Point(20, 60), AutoSize = true };
-            _lblHigh = new Label { ForeColor = Color.LightGreen, Font = new Font("Arial", 12), Location = new Point(20, 95), AutoSize = true };
+            _lblScore = new Label()
+            {
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Location = new Point(20, 15),
+                AutoSize = true
+            };
+            _lblLevel = new Label()
+            {
+                ForeColor = Color.Yellow,
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(20, 90),
+                AutoSize = true
+            };
+            _lblHigh = new Label()
+            {
+                ForeColor = Color.LightGreen,
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Location = new Point(20, 55),
+                AutoSize = true
+            };
             Controls.AddRange(new Control[] { _lblScore, _lblLevel, _lblHigh });
+
+            CreateMenuButtons();
 
             _timer = new Timer { Interval = 16 };
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
 
-            _assets = new AssetManager();
-
             KeyDown += OnKeyDown;
             MouseClick += OnMouseClick;
+
+            SetMenuVisible(true);
+            UpdateLabels();
+        }
+
+        private void CreateMenuButtons()
+        {
+            Font btnFont = new Font("Segoe UI",14,FontStyle.Bold);
+
+            _btnPlay = MakeButton("▶ ИГРАТЬ", 300, 200, 200, 50, Color.FromArgb(76, 175, 80), btnFont);
+            _btnPlay.Click += (s, e) => StartLevel(1);
+
+            _btnLvl1 = MakeButton("День (Ур. 1)", 300, 260, 200, 40, Color.FromArgb(255, 193, 7), btnFont);
+            _btnPlay.Click += (s, e) => StartLevel(1);
+
+            _btnLvl2 = MakeButton("Вечер (Ур. 2)", 300, 305, 200, 40, Color.FromArgb(255, 152, 0), btnFont);
+            _btnPlay.Click += (s, e) => StartLevel(2);
+
+            _btnLvl3 = MakeButton("Ночь (Ур. 3)", 300, 350, 200, 40, Color.FromArgb(63, 81, 181), btnFont);
+            _btnPlay.Click += (s, e) => StartLevel(3);
+
+            _btnSettings = MakeButton("⨀ Настройки", 300, 400, 200, 40, Color.FromArgb(96, 125, 139), btnFont);
+            _btnPlay.Click += (s, e) => OpenSettings();
+
+            _btnExit = MakeButton("❌ Выход", 300, 450, 200, 40, Color.FromArgb(244, 67, 54), btnFont);
+            _btnPlay.Click += (s, e) => Application.Exit();
+
+            Controls.AddRange(new Control[]
+            {
+                _btnPlay,_btnLvl1,_btnLvl2,_btnLvl3,_btnSettings,_btnExit
+            });
+        }
+
+        private Button MakeButton(string text,int x,int y, int w, int h,Color backColor,Font font)
+        {
+            var btn = new Button
+            {
+                Text = text,
+                Location = new Point(x, y),
+                Size = new Size(w, h),
+                Font = font,
+                BackColor = backColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.2f);
+            btn.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(backColor, 0.1f);
+            return btn;
+        }
+
+        private void OpenSettings()
+        {
+            using (var sf = new SettingsForm(_save))
+            {
+                if (sf.ShowDialog() == DialogResult.OK)
+                {
+                    _sound.Volume = _save.Volume;
+                    _save.Save();
+                }
+            }
+        }
+
+        private void SetMenuVisible(bool visible)
+        {
+            _btnPlay.Visible = visible;
+            _btnLvl1.Visible = visible;
+            _btnLvl2.Visible = visible;
+            _btnLvl3.Visible = visible;
+            _btnSettings.Visible = visible;
+            _btnExit.Visible = visible;
+
+            _btnLvl2.Enabled = _save.UnblockLevel >= 2;
+            _btnLvl3.Enabled = _save.UnblockLevel >= 3;
+
+            _lblScore.Visible = !visible;
+            _lblLevel.Visible = !visible;
+            _lblHigh.Visible = !visible;
+               
+
         }
         private void OnMouseClick(object sender, MouseEventArgs e)
         {
             if (_engine.State == GameState.Menu)
-                StartLevel(1);
-            else if (_engine.State == GameState.GameOver)
-                _engine.State = GameState.Menu;
-            else
+                return;
+            if (_engine.State == GameState.GameOver)
+            {
+                BackToMenu();
+                return;
+            }
+            if (_engine.State == GameState.Playing)
                 _engine.Jump();
         }
         private void OnKeyDown(object sender, KeyEventArgs e)
@@ -76,12 +189,13 @@ namespace Flappy_Bird.Forms
             if (e.KeyCode == Keys.Space)
             {
                 if (_engine.State == GameState.Menu) StartLevel(1);
-                else if (_engine.State == GameState.GameOver) _engine.State = GameState.Menu;
-                else _engine.Jump();
+                else if (_engine.State == GameState.GameOver) BackToMenu();
+                else if (_engine.State == GameState.Playing) _engine.Jump();
+                else if (_engine.State == GameState.Paused) _engine.State = GameState.Playing;
             }
             else if (e.KeyCode == Keys.R)
             {
-                _engine.State = GameState.Menu;
+                BackToMenu();
             }
             else if (e.KeyCode == Keys.P)
             {
@@ -93,11 +207,18 @@ namespace Flappy_Bird.Forms
             else if (e.KeyCode == Keys.D3 && _save.UnblockLevel >= 3) StartLevel(3);
         }
 
+        private void BackToMenu()
+        {
+            _engine.State = GameState.Menu;
+            _sound.StopBgm();
+            SetMenuVisible(true);
+        }
         private void StartLevel(int level)
         {
             _engine.Level = level;
             _engine.ResetLevel();
             _sound.StartBgm();
+            SetMenuVisible(false);
 
             if (level == 1)
                 BackColor = Color.SkyBlue;
@@ -164,17 +285,7 @@ namespace Flappy_Bird.Forms
 
                     g.DrawImage(body, pipe.X, pipe.GapY+pipe.GapHeight, pipe.Width, ClientSize.Height-(pipe.GapY+pipe.GapHeight));
                     g.DrawImage(body, pipe.X-5, pipe.GapY+pipe.GapHeight, pipe.Width+10, 26);
-                }
-                else
-                {
-                    using (var brush = new SolidBrush(Color.ForestGreen))
-                    {
-                        g.FillRectangle(brush, pipe.X, 0, pipe.Width, pipe.GapY);
-                        g.FillRectangle(brush, pipe.X, pipe.GapY + pipe.GapHeight, pipe.Width, ClientSize.Height);
-                    }
-                }
-                
-                
+                }       
             }
 
             // монеты/бонусы с текстурами
@@ -189,6 +300,18 @@ namespace Flappy_Bird.Forms
             }
 
             DrawBird(g);
+
+            if (_engine.Level == 3 && _engine.State == GameState.Playing)
+            {
+                using (var pen = new Pen(Color.FromArgb(80, Color.White), 2))
+                {
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float y = (i*100+_engine.ParallaxOffset*2)%ClientSize.Height;
+                        g.DrawLine(pen, 0, y, ClientSize.Width, y);
+                    }
+                }
+            }
 
             if (_engine.State == GameState.Menu) DrawMenu(g);
             else if (_engine.State == GameState.Paused) DrawPaused(g);
@@ -251,27 +374,28 @@ namespace Flappy_Bird.Forms
 
         private void DrawMenu(Graphics g)
         {
-            using (var brush = new SolidBrush(Color.FromArgb(180,0,0,0)))
+            using (var brush = new SolidBrush(Color.FromArgb(170,0,0,0)))
                 g.FillRectangle(brush,0,0,ClientSize.Width,ClientSize.Height);
-            using (var font = new Font("Arial", 28, FontStyle.Bold))
+
+            using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
+            using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
+                g.DrawString("FLAPPY BIRD", font, shadow, 223, 83);
+
             using (var brush = new SolidBrush(Color.White))
-                g.DrawString("FLAPPY BIRD", font, brush, 180, 120);
+            using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
+                g.DrawString("FLAPPY BIRD", font, brush, 220, 80);
 
-            using (var font = new Font("Arial", 16))
-            using (var brush = new SolidBrush(Color.Yellow))
-            {
-                g.DrawString("Нажмите SPACE или кликните - начать день (Уровень 1)", font, brush, 150, 240);
-                g.DrawString("1 / 2 / 3 - выбор открытого уровня", font, brush, 240, 280);
-                g.DrawString("P - пауза, R - меню", font, brush, 280, 320);
-            }
-
+            using (var font = new Font("Segoe UI", 12))
+            using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
+                g.DrawString("Рекорд: " + _save.HighScore, font, brush, 360, 145);
+            
         }
 
         private void DrawPaused(Graphics g)
         {
             using (var brush = new SolidBrush(Color.FromArgb(150,0,0,0)))
                 g.FillRectangle(brush,0,0,ClientSize.Width, ClientSize.Height);
-            using (var font = new Font("Arial", 32, FontStyle.Bold))
+            using (var font = new Font("Segoe UI", 32, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.White))
                 g.DrawString("ПАУЗА", font, brush, 320, 260);
         }
@@ -281,13 +405,13 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
-            using (var font = new Font("Arial", 32, FontStyle.Bold))
+            using (var font = new Font("Segoe UI", 32, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.Red))
                 g.DrawString("GAME OVER", font, brush, 280, 200);
 
-            using (var font = new Font("Arial", 18))
+            using (var font = new Font("Segoe UI", 18))
             using (var brush = new SolidBrush(Color.White))
-                g.DrawString($"Счет: {_engine.Score}\nНажмите SPACE - меню", font, brush, 290, 280);
+                g.DrawString($"Счет: {_engine.Score}\nSPACE / клик - в меню", font, brush, 290, 280);
 
         }
 
@@ -299,16 +423,7 @@ namespace Flappy_Bird.Forms
             for (int i = -1; i < 6; i++)
             {
                 if (cloud != null)
-                    g.DrawImage(cloud, i * 220 - o1, 80, 200, 100);
-                else
-                {
-                    using (var brush = new SolidBrush(Color.FromArgb(100, Color.LightCyan)))
-                    {
-                        g.FillEllipse(brush, i * 200 - o1, 80, 150, 60);
-
-                    }
-                }
-                
+                    g.DrawImage(cloud, i * 220 - o1, 80, 200, 100);        
             }
 
             // горы
@@ -373,7 +488,7 @@ namespace Flappy_Bird.Forms
             // MainForm
             // 
             this.ClientSize = new System.Drawing.Size(284, 261);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.ico")));
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("this.ico")));
             this.Name = "MainForm";
             this.ResumeLayout(false);
 
