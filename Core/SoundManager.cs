@@ -1,58 +1,63 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Media;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер звуков: фон, взмах, очки, удар.
+    /// Менеджер звуков: взмах, очки, удар. Фоновая музыка отключена.
     /// </summary>
-    internal class SoundManager
+    public class SoundManager
     {
-        private SoundPlayer _flap;
-        private SoundPlayer _score;
-        private SoundPlayer _hit;
-        private SoundPlayer _bgm;
+        private readonly SoundPlayer _flap;
+        private readonly SoundPlayer _score;
+        private readonly SoundPlayer _hit;
 
-        /// <summary>Громкость 0-100.</summary>
+        /// <summary>Громкость 0-100 (0 — выкл).</summary>
         public int Volume { get; set; } = 80;
 
-        /// <summary>
-        /// Загружает звуки из папку Sounds.
-        /// </summary>
         public SoundManager()
         {
-            Load("flap.wav", out _flap);
-            Load("score.wav", out _score);
-            Load("hit.wav", out _hit);
-            Load("bgm.wav", out _bgm);
+            _flap = Load("flap.wav");
+            _score = Load("score.wav");
+            _hit = Load("hit.wav");
         }
 
-        public void Load(string Name, out SoundPlayer player)
+        private SoundPlayer Load(string name)
         {
-            string path = Path.Combine("Sounds", Name);
-            player = File.Exists(path) ? new SoundPlayer(path) : null;
-        }
-        /// <summary>Запуск фоновой музыки.</summary>
-        public void StartBgm()
-        {
-            if (_bgm == null || Volume <= 0) return;
-            try { _bgm.PlayLooping(); } catch {}
+            string[] paths =
+            {
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Sounds", name),
+                Path.Combine("Sounds", name),
+                name
+            };
+
+            foreach (var p in paths)
+            {
+                if (File.Exists(p))
+                {
+                    try
+                    {
+                        var sp = new SoundPlayer(p);
+                        sp.Load();
+                        return sp;
+                    }
+                    catch { }
+                }
+            }
+            return null;
         }
 
-        /// <summary>Остановка фоновой музыки.</summary>
-        public void StopBgm()
-        {
-            try { _bgm?.Stop(); } catch { }
-        }
+        /// <summary>Запуск фоновой музыки (не используется).</summary>
+        public void StartBgm() { }
+
+        /// <summary>Остановка фоновой музыки (не используется).</summary>
+        public void StopBgm() { }
 
         /// <summary>Звук взмаха.</summary>
         public void PlayFlap() => Play(_flap);
 
-
-        /// <summary>Звук сбора монеты/очка.</summary>
+        /// <summary>Звук очка.</summary>
         public void PlayScore() => Play(_score);
 
         /// <summary>Звук удара.</summary>
@@ -60,10 +65,10 @@ namespace Flappy_Bird.Core
 
         private void Play(SoundPlayer player)
         {
-            if (player == null || Volume <= 0)
-                return;
+            if (player == null || Volume <= 0) return;
             try
             {
+                player.Stop();
                 player.Play();
             }
             catch { }

@@ -8,7 +8,7 @@ using System.IO;
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер текстур: генерирует и кэширует красивый спрайты в папку Assets.
+    /// Менеджер текстур: генерирует красивые спрайты с градиентами, бликами и тенями.
     /// </summary>
     public class AssetManager
     {
@@ -18,7 +18,7 @@ namespace Flappy_Bird.Core
         /// <summary>Путь к папке ассетов.</summary>
         public string AssetsDir => _assetsDir;
 
-        /// <summary>Конструктор: созает папку и генерирует текстуры.</summary>
+        /// <summary>Конструктор: создает папку и генерирует текстуры.</summary>
         public AssetManager()
         {
             _assetsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
@@ -28,35 +28,44 @@ namespace Flappy_Bird.Core
             GenerateAll();
         }
 
-        public void GenerateAll()
+        private void GenerateAll()
         {
             for (int i = 0; i < 3; i++)
-                SaveIfNotExits($"bird_{i}.png", GenerateBird(i));
+                Save($"bird_{i}.png", GenerateBird(i));
 
-            SaveIfNotExits("pipe_body.png", GeneratePipeBody());
-            SaveIfNotExits("pipe_cap.png", GeneratePipeCap());
-            SaveIfNotExits("cloud.png", GenerateCloud());
-            SaveIfNotExits("mountain.png", GenerateMountain());
-            SaveIfNotExits("bush.png", GenerateBush());
-            SaveIfNotExits("sun.png", GenerateSun());
-            SaveIfNotExits("star.png", GenerateStar());
-            SaveIfNotExits("coin.png", GenerateCoin());
-            SaveIfNotExits("moon.png", GenerateMoon());
-            SaveIfNotExits("shield.png", GenerateShield());
-            SaveIfNotExits("small.png", GenerateSmall());
+            Save("pipe_body.png", GeneratePipeBody());
+            Save("pipe_cap.png", GeneratePipeCap());
+            Save("pipe_body_night.png", GeneratePipeBodyNight());
+            Save("pipe_cap_night.png", GeneratePipeCapNight());
+            Save("pipe_body_evening.png", GeneratePipeBodyEvening());
+            Save("pipe_cap_evening.png", GeneratePipeCapEvening());
+
+            Save("cloud.png", GenerateCloud());
+            Save("cloud_soft.png", GenerateCloudSoft());
+            Save("mountain.png", GenerateMountain());
+            Save("mountain_far.png", GenerateMountainFar());
+            Save("bush.png", GenerateBush());
+            Save("bush_dark.png", GenerateBushDark());
+            Save("sun.png", GenerateSun());
+            Save("moon.png", GenerateMoon());
+            Save("star.png", GenerateStar());
+            Save("coin.png", GenerateCoin());
+            Save("shield.png", GenerateShield());
+            Save("small.png", GenerateSmall());
+            Save("particle.png", GenerateParticle());
         }
 
-        private void SaveIfNotExits (string name, Bitmap bmp)
+        private void Save(string name, Bitmap bmp)
         {
             string path = Path.Combine(_assetsDir, name);
             try { bmp.Save(path, ImageFormat.Png); } catch { }
             _cache[name] = bmp;
         }
 
-        /// <summary>Получить текстуру по имени</summary>
-        public Bitmap Get (string name)
+        /// <summary>Получить текстуру по имени.</summary>
+        public Bitmap Get(string name)
         {
-            if (_cache.TryGetValue(name,out var bmp)) return bmp;
+            if (_cache.TryGetValue(name, out var bmp)) return bmp;
             string path = Path.Combine(_assetsDir, name);
             if (File.Exists(path))
             {
@@ -67,203 +76,361 @@ namespace Flappy_Bird.Core
             return null;
         }
 
+        // ---------- Птица ----------
         private Bitmap GenerateBird(int wingPhase)
         {
-            var bmp = new Bitmap(64, 64);
+            var bmp = new Bitmap(96, 96);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                // тело
-                using (var bodyBrush = new LinearGradientBrush(
-                    new Rectangle(8, 10, 48, 44), Color.Gold, Color.Orange, 90f))
+                // Тень
+                using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+                    g.FillEllipse(shadow, 14, 30, 68, 50);
+
+                // Тело (радиальный градиент)
+                using (var body = new LinearGradientBrush(new Rectangle(10, 14, 72, 62),
+                    Color.FromArgb(255, 235, 100), Color.FromArgb(255, 140, 30), 90f))
                 {
-                    g.FillEllipse(bodyBrush, 8, 12, 44, 38);
+                    g.FillEllipse(body, 12, 18, 68, 56);
                 }
 
-                // глаз
-                g.FillEllipse(Brushes.White, 36, 18, 14, 14);
-                g.FillEllipse(Brushes.Black, 41, 22, 7, 7);
+                // Блик
+                using (var shine = new SolidBrush(Color.FromArgb(120, Color.White)))
+                    g.FillEllipse(shine, 26, 24, 28, 16);
 
-                // клюв
-                using (var beakBrush = new SolidBrush(Color.FromArgb(255, 140, 0)))
+                // Глаз
+                g.FillEllipse(Brushes.White, 54, 28, 22, 22);
+                g.FillEllipse(Brushes.Black, 62, 34, 10, 10);
+                g.FillEllipse(Brushes.White, 65, 36, 4, 4);
+
+                // Клюв
+                using (var beak = new LinearGradientBrush(new Rectangle(72, 44, 22, 18),
+                    Color.FromArgb(255, 180, 40), Color.FromArgb(220, 100, 0), 90f))
                 {
-                    g.FillPolygon(beakBrush, new[]
+                    g.FillPolygon(beak, new[]
                     {
-                        new Point(48,30),
-                        new Point(62,36),
-                        new Point(48,42)
+                        new Point(72, 44), new Point(94, 52), new Point(72, 62)
                     });
                 }
 
-                // крыло
-                int wingY = wingPhase == 0 ? 26 : wingPhase == 1 ? 18 : 34;
-                using (var wingBrush = new LinearGradientBrush(
-                    new Rectangle(6, wingY, 26, 18), Color.Orange, Color.DarkOrange, 45f))
+                // Крыло (фаза)
+                int wingY = wingPhase == 0 ? 40 : wingPhase == 1 ? 26 : 52;
+                using (var wing = new LinearGradientBrush(new Rectangle(10, wingY, 40, 26),
+                    Color.FromArgb(255, 190, 60), Color.FromArgb(200, 90, 0), 45f))
                 {
-                    g.FillEllipse(wingBrush, 8, wingY, 28, 18);
+                    g.FillEllipse(wing, 12, wingY, 42, 28);
                 }
+                using (var wingEdge = new Pen(Color.FromArgb(180, 120, 40), 2))
+                    g.DrawEllipse(wingEdge, 12, wingY, 42, 28);
             }
             return bmp;
         }
 
+        // ---------- Трубы ----------
         private Bitmap GeneratePipeBody()
         {
-            var bmp = new Bitmap(80, 100);
+            return GeneratePipeBodyCore(Color.FromArgb(90, 200, 60),
+                                        Color.FromArgb(30, 130, 30),
+                                        Color.FromArgb(10, 80, 10));
+        }
+
+        private Bitmap GeneratePipeBodyEvening()
+        {
+            return GeneratePipeBodyCore(Color.FromArgb(230, 160, 60),
+                                        Color.FromArgb(170, 90, 20),
+                                        Color.FromArgb(100, 40, 10));
+        }
+
+        private Bitmap GeneratePipeBodyNight()
+        {
+            return GeneratePipeBodyCore(Color.FromArgb(70, 90, 160),
+                                        Color.FromArgb(30, 40, 90),
+                                        Color.FromArgb(10, 15, 40));
+        }
+
+        private Bitmap GeneratePipeBodyCore(Color c1, Color c2, Color c3)
+        {
+            var bmp = new Bitmap(90, 128);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0, 0, 80, 100), Color.LimeGreen, Color.ForestGreen, 0f))
+
+                // Основной градиент
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 90, 128), c1, c2, 0f))
                 {
-                    g.FillRectangle(brush, 6, 0, 68, 100);
+                    g.FillRectangle(brush, 8, 0, 74, 128);
                 }
-                // блик
-                using (var highlight = new SolidBrush(Color.FromArgb(90, Color.White)))
-                    g.FillRectangle(highlight, 14, 0, 8, 100);
-                // тень
-                using (var shadow = new SolidBrush(Color.FromArgb(70, Color.Black)))
-                    g.FillRectangle(shadow, 60, 0, 14, 100);
-        
+
+                // Блик слева
+                using (var hi = new LinearGradientBrush(new Rectangle(14, 0, 14, 128),
+                    Color.FromArgb(160, Color.White), Color.FromArgb(0, Color.White), 90f))
+                {
+                    g.FillRectangle(hi, 14, 0, 14, 128);
+                }
+
+                // Тень справа
+                using (var sh = new SolidBrush(Color.FromArgb(90, c3)))
+                    g.FillRectangle(sh, 66, 0, 16, 128);
+
+                // Контур
+                using (var pen = new Pen(Color.FromArgb(180, c3), 2))
+                    g.DrawRectangle(pen, 8, 0, 74, 127);
+
+                // Горизонтальные насечки
+                using (var line = new Pen(Color.FromArgb(60, Color.Black), 1))
+                {
+                    for (int y = 20; y < 128; y += 26)
+                        g.DrawLine(line, 10, y, 80, y);
+                }
             }
             return bmp;
         }
 
         private Bitmap GeneratePipeCap()
         {
-            var bmp = new Bitmap(90, 30);
+            return GeneratePipeCapCore(Color.FromArgb(110, 220, 70),
+                                       Color.FromArgb(40, 150, 40),
+                                       Color.FromArgb(10, 80, 10));
+        }
+
+        private Bitmap GeneratePipeCapEvening()
+        {
+            return GeneratePipeCapCore(Color.FromArgb(250, 190, 80),
+                                       Color.FromArgb(190, 110, 30),
+                                       Color.FromArgb(100, 40, 10));
+        }
+
+        private Bitmap GeneratePipeCapNight()
+        {
+            return GeneratePipeCapCore(Color.FromArgb(100, 120, 200),
+                                       Color.FromArgb(40, 50, 120),
+                                       Color.FromArgb(10, 15, 40));
+        }
+
+        private Bitmap GeneratePipeCapCore(Color c1, Color c2, Color c3)
+        {
+            var bmp = new Bitmap(104, 36);
             using (var g = Graphics.FromImage(bmp))
             {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0, 0, 90, 30), Color.LimeGreen, Color.DarkGreen, 90f))
-                {
-                    g.FillRectangle(brush, 0, 0, 90, 26);
-                }
-                using (var pen = new Pen(Color.ForestGreen,2))
-                    g.DrawRectangle(pen, 0, 0, 89, 25);
-                using (var highlight = new SolidBrush(Color.FromArgb(110, Color.White)))
-                    g.FillRectangle(highlight, 12, 4, 10, 18);
 
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 104, 36), c1, c2, 90f))
+                    g.FillRectangle(brush, 0, 0, 104, 32);
+
+                using (var hi = new SolidBrush(Color.FromArgb(120, Color.White)))
+                    g.FillRectangle(hi, 14, 4, 12, 24);
+
+                using (var pen = new Pen(Color.FromArgb(180, c3), 2))
+                    g.DrawRectangle(pen, 1, 1, 102, 30);
             }
             return bmp;
         }
 
+        // ---------- Облака ----------
         private Bitmap GenerateCloud()
         {
-            var bmp = new Bitmap(200, 100);
+            var bmp = new Bitmap(240, 120);
             using (var g = Graphics.FromImage(bmp))
             {
-                g.SmoothingMode= SmoothingMode.AntiAlias;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new SolidBrush(Color.FromArgb(230,Color.White)))
+
+                using (var shadow = new SolidBrush(Color.FromArgb(40, 0, 0, 0)))
                 {
-                    g.FillEllipse(brush, 20, 40, 60, 45);
-                    g.FillEllipse(brush, 60, 20, 80, 60);
-                    g.FillEllipse(brush, 110, 40, 65, 45);
-                    g.FillEllipse(brush, 70, 45, 60, 40);
+                    g.FillEllipse(shadow, 28, 56, 74, 46);
+                    g.FillEllipse(shadow, 70, 32, 96, 66);
+                    g.FillEllipse(shadow, 130, 56, 78, 46);
                 }
 
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 240, 120),
+                    Color.FromArgb(255, 255, 255), Color.FromArgb(220, 230, 240), 90f))
+                {
+                    g.FillEllipse(brush, 24, 48, 76, 50);
+                    g.FillEllipse(brush, 66, 22, 100, 72);
+                    g.FillEllipse(brush, 126, 48, 82, 50);
+                    g.FillEllipse(brush, 80, 58, 80, 44);
+                }
             }
             return bmp;
         }
 
-        private Bitmap GenerateMountain()
+        private Bitmap GenerateCloudSoft()
         {
-            var bmp = new Bitmap(300, 200);
+            var bmp = new Bitmap(200, 90);
             using (var g = Graphics.FromImage(bmp))
             {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0,0,300,200),Color.SlateBlue,Color.DarkSlateBlue,90f))
+                using (var brush = new SolidBrush(Color.FromArgb(140, Color.White)))
+                {
+                    g.FillEllipse(brush, 20, 34, 60, 36);
+                    g.FillEllipse(brush, 58, 18, 78, 52);
+                    g.FillEllipse(brush, 104, 34, 60, 36);
+                }
+            }
+            return bmp;
+        }
+
+        // ---------- Горы ----------
+        private Bitmap GenerateMountain()
+        {
+            var bmp = new Bitmap(360, 260);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 360, 260),
+                    Color.FromArgb(110, 130, 200), Color.FromArgb(40, 60, 130), 90f))
                 {
                     g.FillPolygon(brush, new[]
                     {
-                        new Point(0,200),
-                        new Point(150,20),
-                        new Point(300,200)
+                        new Point(0, 260), new Point(180, 20), new Point(360, 260)
                     });
-                    
                 }
-                // снег 
-                using (var snow = new SolidBrush(Color.White))
+
+                using (var shade = new SolidBrush(Color.FromArgb(90, 20, 30, 80)))
+                {
+                    g.FillPolygon(shade, new[]
+                    {
+                        new Point(180, 20), new Point(360, 260), new Point(190, 260)
+                    });
+                }
+
+                using (var snow = new LinearGradientBrush(new Rectangle(140, 20, 80, 70),
+                    Color.White, Color.FromArgb(200, 220, 255), 90f))
                 {
                     g.FillPolygon(snow, new[]
                     {
-                        new Point(150,20),
-                        new Point(175,70),
-                        new Point(155,65),
-                        new Point(140,80),
-                        new Point(125,70),
-
+                        new Point(180, 20), new Point(210, 78), new Point(190, 70),
+                        new Point(170, 86), new Point(150, 74)
                     });
                 }
-
             }
             return bmp;
         }
 
+        private Bitmap GenerateMountainFar()
+        {
+            var bmp = new Bitmap(420, 220);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.Transparent);
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 420, 220),
+                    Color.FromArgb(90, 110, 170), Color.FromArgb(30, 45, 100), 90f))
+                {
+                    g.FillPolygon(brush, new[]
+                    {
+                        new Point(0, 220), new Point(120, 70), new Point(220, 140),
+                        new Point(320, 40), new Point(420, 220)
+                    });
+                }
+            }
+            return bmp;
+        }
+
+        // ---------- Кусты ----------
         private Bitmap GenerateBush()
         {
-            var bmp = new Bitmap(180, 120);
+            var bmp = new Bitmap(220, 130);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0,0,180,120),Color.SeaGreen,Color.DarkGreen,90f))
+
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 220, 130),
+                    Color.FromArgb(80, 180, 80), Color.FromArgb(20, 90, 30), 90f))
                 {
-                    g.FillEllipse(brush, 10, 40, 70, 70);
-                    g.FillEllipse(brush, 60, 20, 80, 90);
-                    g.FillEllipse(brush, 110, 50, 60, 60);
+                    g.FillEllipse(brush, 12, 46, 80, 80);
+                    g.FillEllipse(brush, 70, 22, 96, 104);
+                    g.FillEllipse(brush, 132, 54, 74, 72);
                 }
 
+                using (var hi = new SolidBrush(Color.FromArgb(70, Color.White)))
+                {
+                    g.FillEllipse(hi, 90, 34, 40, 26);
+                }
             }
             return bmp;
         }
 
-        private Bitmap GenerateSun()
+        private Bitmap GenerateBushDark()
         {
-            var bmp = new Bitmap(120, 120);
+            var bmp = new Bitmap(220, 130);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Yellow)))
-                    g.FillEllipse(glow, 0, 0, 120, 120);
-                using (var sun = new SolidBrush(Color.Gold))
-                    g.FillEllipse(sun, 25, 25, 70, 70);             
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 220, 130),
+                    Color.FromArgb(40, 100, 70), Color.FromArgb(10, 40, 30), 90f))
+                {
+                    g.FillEllipse(brush, 12, 46, 80, 80);
+                    g.FillEllipse(brush, 70, 22, 96, 104);
+                    g.FillEllipse(brush, 132, 54, 74, 72);
+                }
+            }
+            return bmp;
+        }
+
+        // ---------- Солнце / Луна / Звезда ----------
+        private Bitmap GenerateSun()
+        {
+            var bmp = new Bitmap(160, 160);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+
+                for (int i = 0; i < 5; i++)
+                {
+                    int alpha = 40 - i * 8;
+                    using (var glow = new SolidBrush(Color.FromArgb(alpha, Color.Yellow)))
+                        g.FillEllipse(glow, 10 + i * 14, 10 + i * 14, 140 - i * 28, 140 - i * 28);
+                }
+
+                using (var sun = new LinearGradientBrush(new Rectangle(40, 40, 80, 80),
+                    Color.FromArgb(255, 240, 120), Color.FromArgb(255, 180, 40), 45f))
+                {
+                    g.FillEllipse(sun, 40, 40, 80, 80);
+                }
             }
             return bmp;
         }
 
         private Bitmap GenerateMoon()
         {
-            var bmp = new Bitmap(120, 120);
+            var bmp = new Bitmap(160, 160);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
+
                 using (var glow = new SolidBrush(Color.FromArgb(60, Color.LightYellow)))
-                    g.FillEllipse(glow, 0, 0, 120, 120);
-                using (var moon = new SolidBrush(Color.FromArgb(240, 240, 220)))
-                    g.FillEllipse(moon, 25, 25, 70, 70);
-                // кратеры
-                using (var crater = new SolidBrush(Color.FromArgb(200,200,180)))
+                    g.FillEllipse(glow, 4, 4, 152, 152);
+
+                using (var moon = new LinearGradientBrush(new Rectangle(36, 36, 88, 88),
+                    Color.FromArgb(250, 250, 230), Color.FromArgb(200, 200, 180), 90f))
                 {
-                    g.FillEllipse(crater, 45, 45, 14, 14);
-                    g.FillEllipse(crater, 65, 60, 10, 10);
-                    g.FillEllipse(crater, 55, 75, 8, 8);
+                    g.FillEllipse(moon, 36, 36, 88, 88);
                 }
 
+                using (var crater = new SolidBrush(Color.FromArgb(180, 190, 170)))
+                {
+                    g.FillEllipse(crater, 58, 58, 20, 20);
+                    g.FillEllipse(crater, 84, 78, 14, 14);
+                    g.FillEllipse(crater, 68, 96, 12, 12);
+                    g.FillEllipse(crater, 96, 58, 10, 10);
+                }
             }
             return bmp;
         }
 
         private Bitmap GenerateStar()
         {
-            var bmp = new Bitmap(20, 20);
+            var bmp = new Bitmap(24, 24);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -272,70 +439,94 @@ namespace Flappy_Bird.Core
                 {
                     g.FillPolygon(brush, new[]
                     {
-                        new Point(10,0),new Point(12,8),
-                        new Point(20,10),new Point(12,12),
-                        new Point(10,20),new Point(8,12),
-                        new Point(0,10),new Point(8,8),
+                        new Point(12, 0), new Point(15, 9), new Point(24, 12),
+                        new Point(15, 15), new Point(12, 24), new Point(9, 15),
+                        new Point(0, 12), new Point(9, 9)
                     });
-                    
                 }
-
             }
             return bmp;
         }
 
+        // ---------- Бонусы ----------
         private Bitmap GenerateCoin()
         {
-            var bmp = new Bitmap(32, 32);
+            var bmp = new Bitmap(36, 36);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0, 0, 32, 32), Color.Yellow, Color.DarkGoldenrod, 45f))
+
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 36, 36),
+                    Color.FromArgb(255, 230, 90), Color.FromArgb(200, 140, 0), 45f))
                 {
-                    g.FillEllipse(brush, 2, 2, 28, 28);
+                    g.FillEllipse(brush, 2, 2, 32, 32);
                 }
-                    
-                using (var pen = new Pen(Color.DarkGoldenrod,2))
-                    g.DrawEllipse(pen, 2, 2, 28, 28);
-                using (var inner = new SolidBrush(Color.FromArgb(150, Color.White)))
-                    g.FillEllipse(inner, 8, 6, 8, 12);
+
+                using (var pen = new Pen(Color.FromArgb(150, 100, 0), 2))
+                    g.DrawEllipse(pen, 2, 2, 32, 32);
+
+                using (var shine = new SolidBrush(Color.FromArgb(180, Color.White)))
+                    g.FillEllipse(shine, 10, 7, 9, 13);
+
+                using (var inner = new Pen(Color.FromArgb(120, 90, 0), 1))
+                    g.DrawEllipse(inner, 8, 8, 20, 20);
             }
             return bmp;
         }
 
         private Bitmap GenerateShield()
         {
-            var bmp = new Bitmap(32, 32);
+            var bmp = new Bitmap(36, 36);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new SolidBrush(Color.Cyan))
-                    g.FillEllipse(brush,2,2, 28, 28);
-                using (var pen = new Pen(Color.DeepSkyBlue,3))
-                    g.DrawEllipse(pen, 4, 4, 24, 24);
-                using (var shine = new SolidBrush(Color.FromArgb(180, Color.White)))
-                    g.FillEllipse(shine, 8, 6, 8, 10);
+
+                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Cyan)))
+                    g.FillEllipse(glow, 0, 0, 36, 36);
+
+                using (var brush = new SolidBrush(Color.FromArgb(80, 220, 255)))
+                    g.FillEllipse(brush, 4, 4, 28, 28);
+
+                using (var pen = new Pen(Color.DeepSkyBlue, 2))
+                    g.DrawEllipse(pen, 4, 4, 28, 28);
+
+                using (var shine = new SolidBrush(Color.FromArgb(200, Color.White)))
+                    g.FillEllipse(shine, 10, 8, 8, 11);
             }
             return bmp;
         }
 
         private Bitmap GenerateSmall()
         {
-            var bmp = new Bitmap(32, 32);
+            var bmp = new Bitmap(36, 36);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
-                using (var brush = new SolidBrush(Color.Cyan))
-                    g.FillEllipse(brush, 2, 2, 28, 28);
-                using (var pen = new Pen(Color.White, 2))
+
+                using (var brush = new SolidBrush(Color.FromArgb(220, 80, 220)))
+                    g.FillEllipse(brush, 4, 4, 28, 28);
+
+                using (var pen = new Pen(Color.White, 3))
                 {
-                    g.DrawLine(pen, 16, 8, 16, 24);
-                    g.DrawLine(pen, 8, 16, 24, 16);
+                    g.DrawLine(pen, 18, 8, 18, 28);
+                    g.DrawLine(pen, 8, 18, 28, 18);
                 }
+            }
+            return bmp;
+        }
+
+        private Bitmap GenerateParticle()
+        {
+            var bmp = new Bitmap(12, 12);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using (var brush = new SolidBrush(Color.White))
+                    g.FillEllipse(brush, 2, 2, 8, 8);
             }
             return bmp;
         }
