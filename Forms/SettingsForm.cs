@@ -131,6 +131,7 @@ namespace Flappy_Bird.Forms
                 _saveData.GravityMultiplier = (float)_numGravity.Value;
                 _saveData.PipeGap = (int)_numGap.Value;
                 _saveData.ScrollSpeed = (float)_numSpeed.Value;
+                _saveData.Volume = (int)_numVolume.Value;
                 _saveData.Save();
 
                 DialogResult = DialogResult.OK;
@@ -138,7 +139,7 @@ namespace Flappy_Bird.Forms
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка сохранения настроек: {ex.Message}","Ошибка",
+                MessageBox.Show($"Ошибка сохранения настроек: {ex.Message}", "Ошибка",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
