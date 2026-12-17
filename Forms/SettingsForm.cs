@@ -32,7 +32,7 @@ namespace Flappy_Bird.Forms
 
             Text = "Настройки сложности";
             ClientSize = new Size(420, 320);
-            StartPosition = FromStartPosition.CenterParent;
+            StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;

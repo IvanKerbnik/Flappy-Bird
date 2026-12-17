@@ -49,10 +49,7 @@ namespace Flappy_Bird.Core
         private void SaveIfNotExits (string name, Bitmap bmp)
         {
             string path = Path.Combine(_assetsDir, name);
-            if (!File.Exists(path))
-            {
-                try { bmp.Save(path,ImageFormat.Png); } catch { }
-            }
+            try { bmp.Save(path, ImageFormat.Png); } catch { }
             _cache[name] = bmp;
         }
 

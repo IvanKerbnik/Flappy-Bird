@@ -103,19 +103,19 @@ namespace Flappy_Bird.Forms
             _btnPlay.Click += (s, e) => StartLevel(1);
 
             _btnLvl1 = MakeButton("День (Ур. 1)", 300, 260, 200, 40, Color.FromArgb(255, 193, 7), btnFont);
-            _btnPlay.Click += (s, e) => StartLevel(1);
+            _btnLvl1.Click += (s, e) => StartLevel(1);
 
             _btnLvl2 = MakeButton("Вечер (Ур. 2)", 300, 305, 200, 40, Color.FromArgb(255, 152, 0), btnFont);
-            _btnPlay.Click += (s, e) => StartLevel(2);
+            _btnLvl2.Click += (s, e) => StartLevel(2);
 
             _btnLvl3 = MakeButton("Ночь (Ур. 3)", 300, 350, 200, 40, Color.FromArgb(63, 81, 181), btnFont);
-            _btnPlay.Click += (s, e) => StartLevel(3);
+            _btnLvl3.Click += (s, e) => StartLevel(3);
 
             _btnSettings = MakeButton("⨀ Настройки", 300, 400, 200, 40, Color.FromArgb(96, 125, 139), btnFont);
-            _btnPlay.Click += (s, e) => OpenSettings();
+            _btnSettings.Click +=  (s, e) => OpenSettings();
 
             _btnExit = MakeButton("❌ Выход", 300, 450, 200, 40, Color.FromArgb(244, 67, 54), btnFont);
-            _btnPlay.Click += (s, e) => Application.Exit();
+            _btnExit.Click += (s, e) => Application.Exit();
 
             Controls.AddRange(new Control[]
             {
@@ -134,7 +134,8 @@ namespace Flappy_Bird.Forms
                 BackColor = backColor,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                TabStop = false
             };
             btn.FlatAppearance.BorderSize = 0;
             btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.2f);
@@ -186,6 +187,12 @@ namespace Flappy_Bird.Forms
         }
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
+
+            if (e.KeyCode == Keys.Space)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
             if (e.KeyCode == Keys.Space)
             {
                 if (_engine.State == GameState.Menu) StartLevel(1);
@@ -429,20 +436,45 @@ namespace Flappy_Bird.Forms
             // горы
             float o2 = _engine.ParallaxOffset * 0.35f % 300;
             var mountain = _assets.Get("mountain.png");
-            for (int i =-1; i < 5; i++)
+            if (mountain != null)   
             {
-                if (mountain != null)
+                for (int i = -1; i < 5; i++)
                     g.DrawImage(mountain, i * 300 - (int)o2, ClientSize.Height - 200, 300, 200);
+            }
+            else
+            {
+                using (var brush = new SolidBrush(Color.FromArgb(90, Color.SlateBlue)))
+                {
+                    for (int i = -1; i < 5; i++)
+                    {
+                        g.FillPolygon(brush, new[]
+                        {
+                            new Point(i*300 - (int)o2,ClientSize.Height),
+                            new Point(i*300 +150 - (int)o2,ClientSize.Height-180),
+                            new Point(i*300 +300 - (int)o2,ClientSize.Height),
+                        });
+                    }
+                }
             }
 
             // кусты
             float o3 = _engine.ParallaxOffset * 0.6f % 180;
             var bush = _assets.Get("bush.png");
-            for (int i = -1; i < 7; i++)
+            if (bush != null)
             {
-                if (bush != null)
+                for (int i = -1; i < 7; i++)
                     g.DrawImage(bush, i * 180 - (int)o3, ClientSize.Height - 120, 180, 120);
-
+            }
+            else
+            {
+                using (var brush = new SolidBrush(Color.FromArgb(120, Color.SeaGreen)))
+                {
+                    for (int i = -1; i < 7; i++)
+                    {
+                        g.FillEllipse(brush, i * 180 - (int)o3, ClientSize.Height - 90, 140, 90);
+                        g.FillEllipse(brush, i * 180+40 - (int)o3, ClientSize.Height - 70, 120, 70);
+                    }
+                }
             }
 
         }
