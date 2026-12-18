@@ -525,13 +525,16 @@ namespace Flappy_Bird.Forms
                     g.DrawImage(mountain, i * 360 - o2, ClientSize.Height - 300, 360, 260);
             }
 
-            // 5. Туман между горами и кустами
-            float oFog = _engine.ParallaxOffset * 0.42f % 400;
-            var fog = _assets.Get("fog.png");
-            if (fog != null)
+            // 5. Туман (мягкий, только днём и вечером)
+            if (_engine.Level != 3)
             {
-                for (int i = -1; i < 4; i++)
-                    g.DrawImage(fog, i * 400 - oFog, ClientSize.Height - 210, 400, 120);
+                float oFog = _engine.ParallaxOffset * 0.42f % 400;
+                var fog = _assets.Get("fog.png");
+                if (fog != null)
+                {
+                    for (int i = -1; i < 4; i++)
+                        g.DrawImage(fog, i * 400 - oFog, ClientSize.Height - 230, 400, 160);
+                }
             }
 
             // 6. Кусты

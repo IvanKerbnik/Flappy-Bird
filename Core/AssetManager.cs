@@ -422,20 +422,22 @@ namespace Flappy_Bird.Core
 
         private Bitmap GenerateFog()
         {
-            var bmp = new Bitmap(400, 120);
+            var bmp = new Bitmap(400, 160);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                using (var brush = new LinearGradientBrush(
-                    new Rectangle(0, 0, 400, 120),
-                    Color.FromArgb(0, Color.White),
-                    Color.FromArgb(45, Color.White),
-                    90f))
+                // Мягкий овальный туман с полной прозрачностью по краям
+                using (var path = new GraphicsPath())
                 {
-                    g.FillEllipse(brush, 0, 30, 400, 90);
-                    g.FillEllipse(brush, 40, 50, 320, 70);
+                    path.AddEllipse(20, 40, 360, 100);
+                    using (var brush = new PathGradientBrush(path))
+                    {
+                        brush.CenterColor = Color.FromArgb(50, Color.White);
+                        brush.SurroundColors = new[] { Color.FromArgb(0, Color.White) };
+                        g.FillPath(brush, path);
+                    }
                 }
             }
             return bmp;
