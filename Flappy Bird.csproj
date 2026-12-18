@@ -80,6 +80,12 @@
     <Compile Include="Core\AssetManager.cs" />
     <Compile Include="Core\GameEngine.cs" />
     <Compile Include="Core\SoundManager.cs" />
+    <Compile Include="Forms\CaseForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\CaseForm.Designer.cs">
+      <DependentUpon>CaseForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>

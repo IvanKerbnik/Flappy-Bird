@@ -751,33 +751,57 @@ namespace Flappy_Bird.Core
 
         /// <summary>Названия скинов (вдохновлены кино).</summary>
         private static readonly string[] SkinNames =
-        {
-            "Классика",
-            "Железный",
-            "Тёмный рыцарь",
-            "Криптонианец",
-            "Зелёный лучник",
-            "Алый паук",
-            "Золотой бог",
-            "Ледяной титан",
-            "Огненный демон",
-            "Теневой ниндзя"
-        };
+{
+    // Обычные (0-9)
+    "Классика",
+    "Железный",
+    "Тёмный рыцарь",
+    "Криптонианец",
+    "Зелёный лучник",
+    "Алый паук",
+    "Золотой бог",
+    "Ледяной титан",
+    "Огненный демон",
+    "Теневой ниндзя",
+    // Лимитированные / редкие (10-19)
+    "Призрачный",
+    "Неоновый",
+    "Космический",
+    "Золотой призрак",
+    "Кровавый дракон",
+    "Кибер-ниндзя",
+    "Ангел",
+    "Демон бездны",
+    "Радужный",
+    "Бесконечность"
+};
 
-        /// <summary>Цвета скинов: основной и акцент.</summary>
         private static readonly Color[][] SkinColors =
         {
-            new[] { Color.FromArgb(255, 220, 60),  Color.FromArgb(255, 140, 30) },
-            new[] { Color.FromArgb(200, 40, 40),   Color.FromArgb(255, 210, 60) },
-            new[] { Color.FromArgb(40, 45, 60),    Color.FromArgb(20, 20, 30) },
-            new[] { Color.FromArgb(40, 90, 200),   Color.FromArgb(200, 30, 30) },
-            new[] { Color.FromArgb(40, 160, 70),   Color.FromArgb(20, 90, 40) },
-            new[] { Color.FromArgb(200, 30, 40),   Color.FromArgb(40, 60, 160) },
-            new[] { Color.FromArgb(255, 200, 40),  Color.FromArgb(200, 140, 0) },
-            new[] { Color.FromArgb(150, 220, 255), Color.FromArgb(60, 130, 200) },
-            new[] { Color.FromArgb(255, 100, 40),  Color.FromArgb(180, 30, 0) },
-            new[] { Color.FromArgb(70, 70, 100),   Color.FromArgb(20, 20, 40) }
-        };
+    new[] { Color.FromArgb(255, 220, 60),  Color.FromArgb(255, 140, 30) }, // 0 Классика
+    new[] { Color.FromArgb(200, 40, 40),   Color.FromArgb(255, 210, 60) }, // 1 Железный
+    new[] { Color.FromArgb(40, 45, 60),    Color.FromArgb(20, 20, 30) },   // 2 Тёмный рыцарь
+    new[] { Color.FromArgb(40, 90, 200),   Color.FromArgb(200, 30, 30) },  // 3 Криптонианец
+    new[] { Color.FromArgb(40, 160, 70),   Color.FromArgb(20, 90, 40) },   // 4 Зелёный лучник
+    new[] { Color.FromArgb(200, 30, 40),   Color.FromArgb(40, 60, 160) },  // 5 Алый паук
+    new[] { Color.FromArgb(255, 200, 40),  Color.FromArgb(200, 140, 0) },  // 6 Золотой бог
+    new[] { Color.FromArgb(150, 220, 255), Color.FromArgb(60, 130, 200) }, // 7 Ледяной титан
+    new[] { Color.FromArgb(255, 100, 40),  Color.FromArgb(180, 30, 0) },   // 8 Огненный демон
+    new[] { Color.FromArgb(70, 70, 100),   Color.FromArgb(20, 20, 40) },   // 9 Теневой ниндзя
+
+    new[] { Color.FromArgb(220, 240, 255), Color.FromArgb(120, 180, 220) }, // 10 Призрачный
+    new[] { Color.FromArgb(80, 255, 220),  Color.FromArgb(255, 80, 220) },  // 11 Неоновый
+    new[] { Color.FromArgb(40, 20, 90),    Color.FromArgb(255, 200, 80) },  // 12 Космический
+    new[] { Color.FromArgb(255, 220, 80),  Color.FromArgb(180, 120, 20) },  // 13 Золотой призрак
+    new[] { Color.FromArgb(180, 20, 20),   Color.FromArgb(80, 0, 0) },      // 14 Кровавый дракон
+    new[] { Color.FromArgb(40, 220, 200),  Color.FromArgb(20, 60, 80) },    // 15 Кибер-ниндзя
+    new[] { Color.FromArgb(255, 250, 220), Color.FromArgb(255, 220, 160) }, // 16 Ангел
+    new[] { Color.FromArgb(60, 0, 80),     Color.FromArgb(20, 0, 30) },     // 17 Демон бездны
+    new[] { Color.FromArgb(255, 100, 200), Color.FromArgb(80, 200, 255) },  // 18 Радужный
+    new[] { Color.FromArgb(10, 10, 30),    Color.FromArgb(255, 255, 255) }  // 19 Бесконечность
+};
+
+
 
         /// <summary>Количество скинов.</summary>
         public int SkinCount => SkinColors.Length;
@@ -800,7 +824,9 @@ namespace Flappy_Bird.Core
         /// <returns>Цена скина (0 — бесплатный).</returns>
         public static int GetSkinPrice(int index)
         {
-            return index == 0 ? 0 : 20 + index * 15;
+            if (index == 0) return 0;
+            if (index >= 10) return -1; // только из кейса
+            return 20 + index * 15;
         }
 
         /// <summary>
@@ -836,6 +862,16 @@ namespace Flappy_Bird.Core
                     case 7: DrawIceTitanBird(g, wingPhase, main, accent); break;
                     case 8: DrawFireDemonBird(g, wingPhase, main, accent); break;
                     case 9: DrawShadowNinjaBird(g, wingPhase, main, accent); break;
+                    case 10: DrawGhostBird(g, wingPhase, main, accent); break;
+                    case 11: DrawNeonBird(g, wingPhase, main, accent); break;
+                    case 12: DrawSpaceBird(g, wingPhase, main, accent); break;
+                    case 13: DrawGoldGhostBird(g, wingPhase, main, accent); break;
+                    case 14: DrawDragonBird(g, wingPhase, main, accent); break;
+                    case 15: DrawCyberBird(g, wingPhase, main, accent); break;
+                    case 16: DrawAngelBird(g, wingPhase, main, accent); break;
+                    case 17: DrawAbyssBird(g, wingPhase, main, accent); break;
+                    case 18: DrawRainbowBird(g, wingPhase, main, accent); break;
+                    case 19: DrawInfinityBird(g, wingPhase, main, accent); break;
                 }
             }
 
@@ -850,6 +886,129 @@ namespace Flappy_Bird.Core
             DrawBaseBody(g, main, accent);
             DrawBaseEye(g, 78, 44);
             DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawGhostBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var glow = new SolidBrush(Color.FromArgb(90, main)))
+                g.FillEllipse(glow, 18, 22, 92, 84);
+            DrawBaseBody(g, main, accent);
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawNeonBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var glow = new SolidBrush(Color.FromArgb(100, main)))
+                g.FillEllipse(glow, 14, 18, 100, 90);
+            DrawBaseBody(g, main, accent);
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+            using (var pen = new Pen(accent, 3))
+                g.DrawEllipse(pen, 24, 30, 76, 64);
+        }
+
+        private void DrawSpaceBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            DrawBaseBody(g, main, accent);
+            using (var star = new SolidBrush(Color.White))
+            {
+                g.FillEllipse(star, 34, 40, 4, 4);
+                g.FillEllipse(star, 50, 70, 3, 3);
+                g.FillEllipse(star, 70, 34, 3, 3);
+            }
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawGoldGhostBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var glow = new SolidBrush(Color.FromArgb(100, Color.Gold)))
+                g.FillEllipse(glow, 12, 16, 104, 92);
+            DrawBaseBody(g, main, accent);
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+            using (var shine = new SolidBrush(Color.FromArgb(120, Color.White)))
+                g.FillEllipse(shine, 40, 38, 26, 12);
+        }
+
+        private void DrawDragonBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var horn = new SolidBrush(Color.FromArgb(90, 0, 0)))
+            {
+                g.FillPolygon(horn, new[] { new Point(36, 32), new Point(22, 6), new Point(50, 22) });
+                g.FillPolygon(horn, new[] { new Point(78, 32), new Point(92, 6), new Point(64, 22) });
+            }
+            DrawBaseBody(g, main, accent);
+            DrawBaseEye(g, 78, 44);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawCyberBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            DrawBaseBody(g, main, accent);
+            using (var visor = new SolidBrush(Color.FromArgb(220, 10, 10, 20)))
+                g.FillRectangle(visor, 64, 44, 36, 14);
+            using (var glow = new SolidBrush(Color.FromArgb(255, 0, 255, 255)))
+                g.FillRectangle(glow, 68, 47, 28, 8);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawAngelBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var halo = new SolidBrush(Color.FromArgb(200, 255, 240, 180)))
+                g.FillEllipse(halo, 40, 6, 48, 14);
+            DrawBaseBody(g, main, accent);
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, Color.White);
+        }
+
+        private void DrawAbyssBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var shadow = new SolidBrush(Color.FromArgb(100, Color.Black)))
+                g.FillEllipse(shadow, 14, 18, 100, 90);
+            DrawBaseBody(g, main, accent);
+            using (var eye = new SolidBrush(Color.FromArgb(255, 80, 0)))
+            {
+                g.FillEllipse(eye, 74, 42, 12, 12);
+                g.FillEllipse(eye, 92, 42, 10, 10);
+            }
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawRainbowBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var path = new GraphicsPath())
+            {
+                path.AddEllipse(24, 30, 76, 64);
+                using (var rainbow = new LinearGradientBrush(new Rectangle(24, 30, 76, 64),
+                    Color.Red, Color.Violet, 45f))
+                {
+                    g.FillPath(rainbow, path);
+                }
+            }
+            DrawBaseEye(g, 78, 44);
+            DrawBaseBeak(g, 88, 58, main, accent);
+            DrawBaseWing(g, wingPhase, main, accent);
+        }
+
+        private void DrawInfinityBird(Graphics g, int wingPhase, Color main, Color accent)
+        {
+            using (var glow = new SolidBrush(Color.FromArgb(120, Color.White)))
+                g.FillEllipse(glow, 14, 18, 100, 90);
+            DrawBaseBody(g, main, accent);
+            using (var inf = new Pen(Color.White, 3))
+            {
+                g.DrawArc(inf, 36, 44, 20, 28, 0, 360);
+                g.DrawArc(inf, 56, 44, 20, 28, 0, 360);
+            }
+            DrawBaseEye(g, 78, 44);
             DrawBaseWing(g, wingPhase, main, accent);
         }
 

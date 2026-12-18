@@ -609,6 +609,12 @@ namespace Flappy_Bird.Forms
 
             var img = _assets.GenerateBirdForSkin(_save.SelectedSkin, _engine.Player.WingPhase);
             float r = _engine.Player.Radius * 3.2f;
+            bool limited = _save.SelectedSkin >= 10;
+            if (limited)
+            {
+                using (var glow = new SolidBrush(Color.FromArgb(80, Color.Gold)))
+                    g.FillEllipse(glow, -r / 2 - 10, -r / 2 - 10, r + 20, r + 20);
+            }
             if (img != null)
                 g.DrawImage(img, -r / 2, -r / 2, r, r);
             else
