@@ -583,16 +583,16 @@ namespace Flappy_Bird.Core
 
         private Bitmap GenerateCloudSoft()
         {
-            var bmp = new Bitmap(200, 90);
+            var bmp = new Bitmap(240, 110);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
                 using (var brush = new SolidBrush(Color.FromArgb(140, Color.White)))
                 {
-                    g.FillEllipse(brush, 20, 34, 60, 36);
-                    g.FillEllipse(brush, 58, 18, 78, 52);
-                    g.FillEllipse(brush, 104, 34, 60, 36);
+                    g.FillEllipse(brush, 20, 40, 70, 42);
+                    g.FillEllipse(brush, 70, 20, 90, 60);
+                    g.FillEllipse(brush, 120, 40, 70, 42);
                 }
             }
             return bmp;

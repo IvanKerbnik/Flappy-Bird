@@ -510,7 +510,7 @@ namespace Flappy_Bird.Forms
             }
 
             using (var brush = new LinearGradientBrush(
-                new Rectangle(0, 0, ClientSize.Width, ClientSize.Height), top, bottom, 90f))
+    new Rectangle(0, 0, ClientSize.Width, ClientSize.Height), top, bottom, 90f))
             {
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
             }
@@ -597,13 +597,17 @@ namespace Flappy_Bird.Forms
                     g.DrawImage(bush, i * 220 - o3, h - 170, 220, 130);
             }
 
-            // 6. Земля (бесшовная, шаг 400)
+            // 6. Земля (бесшовная, перекрытие 2px)
             float oGround = _engine.ParallaxOffset * 0.75f % 400;
+            int groundOffset = (int)Math.Floor(oGround);
             var ground = _assets.Get("ground.png");
             if (ground != null)
             {
-                for (int i = -1; i * 400 - oGround < w + 400; i++)
-                    g.DrawImage(ground, i * 400 - oGround, h - 120, 400, 120);
+                for (int i = -1; i * 400 - groundOffset < ClientSize.Width + 400; i++)
+                {
+                    // Рисуем с шириной 402 (на 2px шире), чтобы перекрыть стык
+                    g.DrawImage(ground, i * 400 - groundOffset, ClientSize.Height - 120, 402, 120);
+                }
             }
         }
 
