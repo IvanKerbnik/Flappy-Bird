@@ -1,15 +1,18 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Media;
 
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер звуков: взмах, очки, удар с реальной регулировкой громкости.
+    /// Менеджер звуков: фон через PlayLooping, эффекты через временные SoundPlayer.
     /// </summary>
     public class SoundManager
     {
         private readonly string _soundsDir;
+        private SoundPlayer _bgm;
+        private bool _bgmPlaying;
 
         /// <summary>Громкость 0-100 (0 — выкл).</summary>
         public int Volume { get; set; } = 80;
@@ -17,76 +20,87 @@ namespace Flappy_Bird.Core
         public SoundManager()
         {
             _soundsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Sounds");
+            string bgmPath = Path.Combine(_soundsDir, "bgm.wav");
+            if (File.Exists(bgmPath))
+            {
+                try
+                {
+                    _bgm = new SoundPlayer(bgmPath);
+                    _bgm.Load();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Ошибка загрузки bgm: {ex.Message}");
+                    _bgm = null;
+                }
+            }
         }
 
-        /// <summary>Запуск фоновой музыки (не используется).</summary>
-        public void StartBgm() { }
+        /// <summary>Запуск фоновой музыки (цикл).</summary>
+        public void StartBgm()
+        {
+            if (_bgm == null || Volume <= 0 || _bgmPlaying) return;
+            try
+            {
+                _bgm.PlayLooping();
+                _bgmPlaying = true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Ошибка запуска фона: {ex.Message}");
+            }
+        }
 
-        /// <summary>Остановка фоновой музыки (не используется).</summary>
-        public void StopBgm() { }
+        /// <summary>Остановка фоновой музыки.</summary>
+        public void StopBgm()
+        {
+            if (!_bgmPlaying) return;
+            try
+            {
+                _bgm?.Stop();
+                _bgmPlaying = false;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Ошибка остановки фона: {ex.Message}");
+            }
+        }
 
-        /// <summary>Звук взмаха.</summary>
-        public void PlayFlap() => Play("flap.wav");
+        /// <summary>Применяет новую громкость (перезапуск фона).</summary>
+        public void ApplyBgmVolume()
+        {
+            if (_bgmPlaying && Volume > 0)
+            {
+                StopBgm();
+                StartBgm();
+            }
+        }
 
-        /// <summary>Звук очка.</summary>
-        public void PlayScore() => Play("score.wav");
+        /// <summary>Звук взмаха крыльев.</summary>
+        public void PlayFlap() => PlayEffect("flap.wav");
 
-        /// <summary>Звук удара.</summary>
-        public void PlayHit() => Play("hit.wav");
+        /// <summary>Звук прохождения трубы / сбора монеты.</summary>
+        public void PlayScore() => PlayEffect("score.wav");
 
-        private void Play(string fileName)
+        /// <summary>Звук удара при проигрыше.</summary>
+        public void PlayHit() => PlayEffect("hit.wav");
+
+        private void PlayEffect(string fileName)
         {
             if (Volume <= 0) return;
-
             string path = Path.Combine(_soundsDir, fileName);
             if (!File.Exists(path)) return;
 
             try
             {
-                byte[] data = File.ReadAllBytes(path);
-                byte[] scaled = ScaleWavVolume(data, Volume);
-                var ms = new MemoryStream(scaled);
-                var sp = new SoundPlayer(ms);
+                // Каждый эффект — новый экземпляр SoundPlayer, чтобы не трогать фон
+                var sp = new SoundPlayer(path);
                 sp.Play();
             }
-            catch { }
-        }
-
-        /// <summary>
-        /// Масштабирует громкость PCM WAV (16-bit) в диапазоне 0-100.
-        /// </summary>
-        private byte[] ScaleWavVolume(byte[] wav, int volume)
-        {
-            if (volume >= 100) return wav;
-            if (volume <= 0) return wav;
-
-            byte[] result = (byte[])wav.Clone();
-            float factor = volume / 100f;
-
-            // Ищем начало данных "data"
-            int dataIndex = -1;
-            for (int i = 0; i < result.Length - 4; i++)
+            catch (Exception ex)
             {
-                if (result[i] == 'd' && result[i + 1] == 'a' && result[i + 2] == 't' && result[i + 3] == 'a')
-                {
-                    dataIndex = i + 8;
-                    break;
-                }
+                Debug.WriteLine($"Ошибка эффекта {fileName}: {ex.Message}");
             }
-
-            if (dataIndex < 0 || dataIndex + 4 >= result.Length) return result;
-
-            // Данные PCM 16-bit — по 2 байта на сэмпл
-            for (int i = dataIndex; i + 1 < result.Length; i += 2)
-            {
-                short sample = BitConverter.ToInt16(result, i);
-                sample = (short)(sample * factor);
-                byte[] bytes = BitConverter.GetBytes(sample);
-                result[i] = bytes[0];
-                result[i + 1] = bytes[1];
-            }
-
-            return result;
         }
     }
 }
