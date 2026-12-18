@@ -29,6 +29,8 @@ namespace Flappy_Bird.Forms
         private Button _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnExit;
         private Button _btnShop;
 
+        private Button _btnReset;
+
         public MainForm()
         {
             Text = "Flappy Bird Arcade";
@@ -131,8 +133,11 @@ namespace Flappy_Bird.Forms
             _btnSettings = MakeButton("⚙  Настройки", 300, 400, 200, 42, Color.FromArgb(90, 120, 140), btnFont);
             _btnSettings.Click += (s, e) => OpenSettings();
 
-            _btnExit = MakeButton("✖  Выход", 300, 450, 200, 42, Color.FromArgb(220, 60, 50), btnFont);
+            _btnExit = MakeButton("✖  Выход", 300, 500, 200, 42, Color.FromArgb(220, 60, 50), btnFont);
             _btnExit.Click += (s, e) => Application.Exit();
+
+            _btnReset = MakeButton("♻  Сбросить всё", 300, 450, 200, 42, Color.FromArgb(130, 90, 160), btnFont);
+            _btnReset.Click += (s, e) => ResetAll();
 
             _btnShop = MakeButton("🛒  Магазин", 300, 445, 200, 42, Color.FromArgb(150, 90, 200), btnFont);
             _btnShop.Click += (s, e) => OpenShop();
@@ -182,6 +187,7 @@ namespace Flappy_Bird.Forms
             _btnSettings.Visible = visible;
             _btnExit.Visible = visible;
             _btnShop.Visible = visible;
+            _btnReset.Visible = visible;
 
             _btnLvl2.Enabled = _save.UnblockLevel >= 2;
             _btnLvl3.Enabled = _save.UnblockLevel >= 3;
@@ -189,6 +195,30 @@ namespace Flappy_Bird.Forms
             _lblScore.Visible = !visible;
             _lblLevel.Visible = !visible;
             _lblHigh.Visible = !visible;
+        }
+
+        private void ResetAll()
+        {
+            var result = MessageBox.Show("Сбросить весь прогресс? Рекорд, монеты, скины и уровни будут удалены.", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (result != DialogResult.Yes) return;
+
+            _save.HighScore = 0;
+            _save.Coins = 0;
+            _save.UnblockLevel = 1;
+            _save.SelectedSkin = 0;
+            _save.UnlockedSkins = new System.Collections.Generic.List<int> { 0 };
+            _save.Volume = 80;
+            _save.GravityMultiplier = 1.0f;
+            _save.PipeGap = 160;
+            _save.ScrollSpeed = 200f;
+            _save.Save();
+
+            _sound.Volume = _save.Volume;
+            _engine.State = GameState.Menu;
+            SetMenuVisible(true);
+            UpdateLabels();
+            Invalidate();
         }
 
         private void OpenShop()
