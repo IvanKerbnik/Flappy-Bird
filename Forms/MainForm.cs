@@ -28,9 +28,14 @@ namespace Flappy_Bird.Forms
         private Label _lblScore, _lblLevel, _lblHigh;
         private Button _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnShop, _btnReset, _btnExit;
 
-        /// <summary>
-        /// Конструктор главной формы.
-        /// </summary>
+        // Кэшированные шрифты (не создаём каждый кадр)
+        private readonly Font _fontTitle = new Font("Segoe UI", 36, FontStyle.Bold);
+        private readonly Font _fontRec = new Font("Segoe UI", 14, FontStyle.Bold);
+        private readonly Font _fontPaused = new Font("Segoe UI", 32, FontStyle.Bold);
+        private readonly Font _fontGameOver = new Font("Segoe UI", 32, FontStyle.Bold);
+        private readonly Font _fontGameOverSub = new Font("Segoe UI", 18);
+
+        /// <summary>Конструктор главной формы.</summary>
         public MainForm()
         {
             Text = "Flappy Bird";
@@ -42,6 +47,13 @@ namespace Flappy_Bird.Forms
             BackColor = Color.SkyBlue;
             KeyPreview = true;
             StartPosition = FormStartPosition.CenterScreen;
+
+            // Дополнительные стили для плавной отрисовки
+            SetStyle(ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.ResizeRedraw, true);
+            UpdateStyles();
 
             _assets = new AssetManager();
             try
@@ -99,7 +111,7 @@ namespace Flappy_Bird.Forms
 
             CreateMenuButtons();
 
-            _timer = new Timer { Interval = 16 };
+            _timer = new Timer { Interval = 10 }; // ~100 FPS
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
@@ -110,9 +122,10 @@ namespace Flappy_Bird.Forms
             SetMenuVisible(true);
             UpdateLabels();
 
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 40; i++)
                 _snow.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
-            for (int i = 0; i < 60; i++)
+
+            for (int i = 0; i < 40; i++)
                 _stars.Add(new PointF((float)_rnd.NextDouble(), (float)_rnd.NextDouble()));
         }
 
@@ -349,6 +362,8 @@ namespace Flappy_Bird.Forms
             var now = DateTime.Now;
             float dt = (float)(now - _last).TotalSeconds;
             _last = now;
+
+            if (dt > 0.05f) dt = 0.05f; // защита от рывков при лагах
 
             for (int i = _snow.Count - 1; i >= 0; i--)
             {
@@ -615,44 +630,37 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
-            using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
-            {
-                string title = "FLAPPY BIRD";
-                var size = g.MeasureString(title, font);
-                float x = (ClientSize.Width - size.Width) / 2f;
-                float y = 60f;
+            string title = "FLAPPY BIRD";
+            var size = g.MeasureString(title, _fontTitle);
+            float x = (ClientSize.Width - size.Width) / 2f;
+            float y = 60f;
 
-                using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
-                    g.DrawString(title, font, shadow, x + 3, y + 3);
+            using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
+                g.DrawString(title, _fontTitle, shadow, x + 3, y + 3);
 
-                using (var brush = new SolidBrush(Color.White))
-                    g.DrawString(title, font, brush, x, y);
-            }
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString(title, _fontTitle, brush, x, y);
 
-            using (var font = new Font("Segoe UI", 14, FontStyle.Bold))
-            {
-                string rec = "Рекорд: " + _save.HighScore;
-                var size = g.MeasureString(rec, font);
-                float x = (ClientSize.Width - size.Width) / 2f;
-                float y = 60f + 70f;
+            string rec = "Рекорд: " + _save.HighScore;
+            var sizeRec = g.MeasureString(rec, _fontRec);
+            float recX = (ClientSize.Width - sizeRec.Width) / 2f;
+            float recY = y + 70f;
 
-                using (var brush = new SolidBrush(Color.FromArgb(230, Color.White)))
-                    g.DrawString(rec, font, brush, x, y);
-            }
+            using (var brush = new SolidBrush(Color.FromArgb(230, Color.White)))
+                g.DrawString(rec, _fontRec, brush, recX, recY);
         }
 
         private void DrawPaused(Graphics g)
         {
             using (var brush = new SolidBrush(Color.FromArgb(150, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
-            using (var font = new Font("Segoe UI", 32, FontStyle.Bold))
-            {
-                string t = "ПАУЗА";
-                var size = g.MeasureString(t, font);
-                float x = (ClientSize.Width - size.Width) / 2f;
-                using (var brush = new SolidBrush(Color.White))
-                    g.DrawString(t, font, brush, x, 260);
-            }
+
+            string t = "ПАУЗА";
+            var size = g.MeasureString(t, _fontPaused);
+            float x = (ClientSize.Width - size.Width) / 2f;
+
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString(t, _fontPaused, brush, x, 260);
         }
 
         private void DrawGameOver(Graphics g)
@@ -660,23 +668,19 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(180, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
-            using (var font = new Font("Segoe UI", 32, FontStyle.Bold))
-            {
-                string t = "GAME OVER";
-                var size = g.MeasureString(t, font);
-                float x = (ClientSize.Width - size.Width) / 2f;
-                using (var brush = new SolidBrush(Color.Red))
-                    g.DrawString(t, font, brush, x, 200);
-            }
+            string t = "GAME OVER";
+            var size = g.MeasureString(t, _fontGameOver);
+            float x = (ClientSize.Width - size.Width) / 2f;
 
-            using (var font = new Font("Segoe UI", 18))
-            {
-                string t = $"Счет: {_engine.Score}\nSPACE / клик - в меню";
-                var size = g.MeasureString(t, font);
-                float x = (ClientSize.Width - size.Width) / 2f;
-                using (var brush = new SolidBrush(Color.White))
-                    g.DrawString(t, font, brush, x, 280);
-            }
+            using (var brush = new SolidBrush(Color.Red))
+                g.DrawString(t, _fontGameOver, brush, x, 200);
+
+            string t2 = $"Счет: {_engine.Score}\nSPACE / клик - в меню";
+            var size2 = g.MeasureString(t2, _fontGameOverSub);
+            float x2 = (ClientSize.Width - size2.Width) / 2f;
+
+            using (var brush = new SolidBrush(Color.White))
+                g.DrawString(t2, _fontGameOverSub, brush, x2, 280);
         }
     }
 }
