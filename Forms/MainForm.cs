@@ -21,6 +21,7 @@ namespace Flappy_Bird.Forms
         private DateTime _last;
 
         private readonly List<PointF> _snow = new List<PointF>();
+        private readonly List<PointF> _stars = new List<PointF>();
         private readonly Random _rnd = new Random();
         private float _shakeTime = 0f;
 
@@ -111,6 +112,8 @@ namespace Flappy_Bird.Forms
 
             for (int i = 0; i < 60; i++)
                 _snow.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
+            for (int i = 0; i < 60; i++)
+                _stars.Add(new PointF((float)_rnd.NextDouble(), (float)_rnd.NextDouble()));
         }
 
         private void CreateMenuButtons()
@@ -518,11 +521,11 @@ namespace Flappy_Bird.Forms
                 var star = _assets.Get("star.png");
                 if (star != null)
                 {
-                    for (int i = 0; i < 50; i++)
+                    foreach (var s in _stars)
                     {
-                        int x = _rnd.Next(ClientSize.Width);
-                        int y = _rnd.Next(240);
-                        int size = _rnd.Next(8, 18);
+                        int x = (int)(s.X * ClientSize.Width);
+                        int y = (int)(s.Y * 240);
+                        int size = 8 + (int)(s.X * 10);
                         g.DrawImage(star, x, y, size, size);
                     }
                 }
