@@ -183,7 +183,7 @@ namespace Flappy_Bird.Forms
 
             int leftX = centerX - btnW - colGap / 2;
             int rightX = centerX + colGap / 2;
-            int startY = centerY - 140;
+            int startY = (int)(h * 0.42f);
 
             _btnPlay.Location = new Point(leftX, startY);
             _btnShop.Location = new Point(leftX, startY + (btnH + gap));
@@ -633,20 +633,28 @@ namespace Flappy_Bird.Forms
             string title = "FLAPPY BIRD";
             var size = g.MeasureString(title, _fontTitle);
             float x = (ClientSize.Width - size.Width) / 2f;
-            float y = 60f;
+            float y = 40f;
 
-            using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
-                g.DrawString(title, _fontTitle, shadow, x + 3, y + 3);
+            using (var shadow = new SolidBrush(Color.FromArgb(160, Color.Black)))
+                g.DrawString(title, _fontTitle, shadow, x + 4, y + 4);
 
-            using (var brush = new SolidBrush(Color.White))
+            using (var brush = new LinearGradientBrush(
+                new Rectangle((int)x, (int)y, (int)size.Width, (int)size.Height),
+                Color.FromArgb(255, 240, 120), Color.FromArgb(255, 160, 40), 90f))
+            {
                 g.DrawString(title, _fontTitle, brush, x, y);
+            }
 
-            string rec = "Рекорд: " + _save.HighScore;
+            // Рекорд — с запасом ниже заголовка
+            string rec = "РЕКОРД: " + _save.HighScore;
             var sizeRec = g.MeasureString(rec, _fontRec);
             float recX = (ClientSize.Width - sizeRec.Width) / 2f;
-            float recY = y + 70f;
+            float recY = y + size.Height + 10f;
 
-            using (var brush = new SolidBrush(Color.FromArgb(230, Color.White)))
+            using (var shadow = new SolidBrush(Color.FromArgb(150, Color.Black)))
+                g.DrawString(rec, _fontRec, shadow, recX + 2, recY + 2);
+
+            using (var brush = new SolidBrush(Color.FromArgb(255, 230, 120)))
                 g.DrawString(rec, _fontRec, brush, recX, recY);
         }
 
