@@ -131,7 +131,7 @@ namespace Flappy_Bird.Forms
                 _saveData.GravityMultiplier = (float)_numGravity.Value;
                 _saveData.PipeGap = (int)_numGap.Value;
                 _saveData.ScrollSpeed = (float)_numSpeed.Value;
-                _saveData.Volume = (int)_numVolume.Value;
+                _saveData.Volume = (int)_numVolume.Value; 
                 _saveData.Save();
 
                 DialogResult = DialogResult.OK;

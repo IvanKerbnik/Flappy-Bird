@@ -8,7 +8,7 @@ using System.Text;
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер звуков: фон через SoundPlayer (приглушённый WAV), эффекты через MCI (sfx).
+    /// Менеджер звуков: фон через SoundPlayer (масштабируется по громкости), эффекты через MCI.
     /// </summary>
     public class SoundManager
     {
@@ -16,14 +16,22 @@ namespace Flappy_Bird.Core
         private static extern int mciSendString(string cmd, StringBuilder buffer, int bufferSize, IntPtr hwnd);
 
         private readonly string _soundsDir;
+        private byte[] _bgmRaw;
         private SoundPlayer _bgm;
         private bool _bgmPlaying;
 
-        /// <summary>Громкость 0-100 (0 — выкл).</summary>
-        public int Volume { get; set; } = 80;
+        private int _volume = 80;
 
-        /// <summary>Множитель громкости фона (0.35 — тише эффектов).</summary>
-        private const float BgmQuietFactor = 0.35f;
+        /// <summary>Громкость 0-100 (0 — выкл).</summary>
+        public int Volume
+        {
+            get => _volume;
+            set
+            {
+                _volume = Math.Max(0, Math.Min(100, value));
+                ReloadBgm();
+            }
+        }
 
         public SoundManager()
         {
@@ -33,16 +41,11 @@ namespace Flappy_Bird.Core
             {
                 try
                 {
-                    byte[] wav = File.ReadAllBytes(bgmPath);
-                    byte[] quietWav = ScaleWavVolume(wav, BgmQuietFactor);
-                    var ms = new MemoryStream(quietWav);
-                    _bgm = new SoundPlayer(ms);
-                    _bgm.Load();
+                    _bgmRaw = File.ReadAllBytes(bgmPath);
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"Ошибка загрузки bgm: {ex.Message}");
-                    _bgm = null;
+                    Debug.WriteLine($"Ошибка чтения bgm: {ex.Message}");
                 }
             }
             else
@@ -51,10 +54,35 @@ namespace Flappy_Bird.Core
             }
         }
 
+        private void ReloadBgm()
+        {
+            if (_bgmRaw == null) return;
+
+            bool wasPlaying = _bgmPlaying;
+            StopBgm();
+
+            try
+            {
+                float factor = (_volume / 100f) * 0.35f; // фон тише эффектов
+                byte[] quiet = ScaleWavVolume(_bgmRaw, factor);
+                var ms = new MemoryStream(quiet);
+                _bgm = new SoundPlayer(ms);
+                _bgm.Load();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Ошибка перезагрузки bgm: {ex.Message}");
+                _bgm = null;
+            }
+
+            if (wasPlaying && _volume > 0)
+                StartBgm();
+        }
+
         /// <summary>Запуск фоновой музыки.</summary>
         public void StartBgm()
         {
-            if (_bgm == null || Volume <= 0 || _bgmPlaying) return;
+            if (_bgm == null || _volume <= 0 || _bgmPlaying) return;
             try
             {
                 _bgm.PlayLooping();
@@ -81,14 +109,10 @@ namespace Flappy_Bird.Core
             }
         }
 
-        /// <summary>Применяет новую громкость к фону.</summary>
+        /// <summary>Применяет новую громкость (перезагрузка фона).</summary>
         public void ApplyBgmVolume()
         {
-            if (_bgmPlaying && Volume > 0)
-            {
-                StopBgm();
-                StartBgm();
-            }
+            ReloadBgm();
         }
 
         /// <summary>Звук взмаха крыльев.</summary>
@@ -102,7 +126,7 @@ namespace Flappy_Bird.Core
 
         private void PlayEffect(string fileName)
         {
-            if (Volume <= 0) return;
+            if (_volume <= 0) return;
             string path = Path.Combine(_soundsDir, fileName);
             if (!File.Exists(path)) return;
 
@@ -110,13 +134,10 @@ namespace Flappy_Bird.Core
             {
                 Mci("close sfx");
                 int open = Mci($"open \"{path}\" type waveaudio alias sfx");
-                if (open != 0)
-                {
-                    Debug.WriteLine($"MCI open sfx failed: {open}");
-                    return;
-                }
+                if (open != 0) return;
 
-                Mci($"setaudio sfx volume to {Volume * 10}");
+                // MCI громкость: 0..1000 (Volume 0..100 → 0..1000)
+                Mci($"setaudio sfx volume to {_volume * 10}");
                 Mci("play sfx from 0");
             }
             catch (Exception ex)
@@ -125,19 +146,12 @@ namespace Flappy_Bird.Core
             }
         }
 
-        /// <summary>
-        /// Масштабирует амплитуду PCM WAV (16-bit) на заданный коэффициент.
-        /// </summary>
-        /// <param name="wav">Исходные байты WAV.</param>
-        /// <param name="factor">Коэффициент (0..1).</param>
-        /// <returns>Новый массив байтов WAV.</returns>
         private static byte[] ScaleWavVolume(byte[] wav, float factor)
         {
             if (factor >= 1f) return wav;
 
             byte[] result = (byte[])wav.Clone();
 
-            // Ищем начало данных "data"
             int dataIndex = -1;
             for (int i = 0; i < result.Length - 4; i++)
             {
