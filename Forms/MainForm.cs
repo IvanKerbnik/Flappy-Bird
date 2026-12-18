@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Flappy_Bird.Controls;
 using Flappy_Bird.Core;
 using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>
-    /// Главная форма игры: меню, уровни, отрисовка.
-    /// </summary>
+    /// <summary>Главная форма игры.</summary>
     public class MainForm : Form
     {
         private readonly GameEngine _engine;
@@ -26,9 +25,8 @@ namespace Flappy_Bird.Forms
         private float _shakeTime = 0f;
 
         private Label _lblScore, _lblLevel, _lblHigh;
-        private Button _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnShop, _btnReset, _btnExit;
+        private GameButton _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnShop, _btnReset, _btnExit;
 
-        // Кэшированные шрифты (не создаём каждый кадр)
         private readonly Font _fontTitle = new Font("Segoe UI", 36, FontStyle.Bold);
         private readonly Font _fontRec = new Font("Segoe UI", 14, FontStyle.Bold);
         private readonly Font _fontPaused = new Font("Segoe UI", 32, FontStyle.Bold);
@@ -48,7 +46,6 @@ namespace Flappy_Bird.Forms
             KeyPreview = true;
             StartPosition = FormStartPosition.CenterScreen;
 
-            // Дополнительные стили для плавной отрисовки
             SetStyle(ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer |
@@ -111,7 +108,7 @@ namespace Flappy_Bird.Forms
 
             CreateMenuButtons();
 
-            _timer = new Timer { Interval = 10 }; // ~100 FPS
+            _timer = new Timer { Interval = 10 };
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
@@ -134,28 +131,28 @@ namespace Flappy_Bird.Forms
             Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
             Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
-            _btnPlay = MakeButton("▶  ИГРАТЬ", 0, 0, 220, 52, Color.FromArgb(60, 180, 75), btnFont);
+            _btnPlay = MakeButton("▶  ИГРАТЬ", Color.FromArgb(60, 180, 75), btnFont);
             _btnPlay.Click += (s, e) => StartLevel(1);
 
-            _btnShop = MakeButton("🛒  Магазин", 0, 0, 220, 46, Color.FromArgb(150, 90, 200), btnFont);
+            _btnShop = MakeButton("🛒  Магазин", Color.FromArgb(150, 90, 200), btnFont);
             _btnShop.Click += (s, e) => OpenShop();
 
-            _btnSettings = MakeButton("⚙  Настройки", 0, 0, 220, 46, Color.FromArgb(90, 120, 140), btnFont);
+            _btnSettings = MakeButton("⚙  Настройки", Color.FromArgb(90, 120, 140), btnFont);
             _btnSettings.Click += (s, e) => OpenSettings();
 
-            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 0, 0, 220, 46, Color.FromArgb(240, 180, 20), btnFont);
+            _btnLvl1 = MakeButton("☀  День (Ур. 1)", Color.FromArgb(240, 180, 20), btnFont);
             _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 0, 0, 220, 46, Color.FromArgb(230, 120, 30), btnFont);
+            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", Color.FromArgb(230, 120, 30), btnFont);
             _btnLvl2.Click += (s, e) => StartLevel(2);
 
-            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 0, 0, 220, 46, Color.FromArgb(60, 70, 160), btnFont);
+            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", Color.FromArgb(60, 70, 160), btnFont);
             _btnLvl3.Click += (s, e) => StartLevel(3);
 
-            _btnReset = MakeButton("♻  Сбросить всё", 0, 0, 220, 46, Color.FromArgb(130, 90, 160), smallFont);
+            _btnReset = MakeButton("♻  Сбросить всё", Color.FromArgb(130, 90, 160), smallFont);
             _btnReset.Click += (s, e) => ResetAll();
 
-            _btnExit = MakeButton("✖  Выход", 0, 0, 220, 46, Color.FromArgb(220, 60, 50), smallFont);
+            _btnExit = MakeButton("✖  Выход", Color.FromArgb(220, 60, 50), smallFont);
             _btnExit.Click += (s, e) => Application.Exit();
 
             Controls.AddRange(new Control[]
@@ -183,7 +180,7 @@ namespace Flappy_Bird.Forms
 
             int leftX = centerX - btnW - colGap / 2;
             int rightX = centerX + colGap / 2;
-            int startY = (int)(h * 0.42f);
+            int startY = centerY - 100;
 
             _btnPlay.Location = new Point(leftX, startY);
             _btnShop.Location = new Point(leftX, startY + (btnH + gap));
@@ -208,24 +205,15 @@ namespace Flappy_Bird.Forms
                 LayoutMenuButtons();
         }
 
-        private Button MakeButton(string text, int x, int y, int w, int h, Color backColor, Font font)
+        private GameButton MakeButton(string text, Color baseColor, Font font)
         {
-            var btn = new Button
+            return new GameButton
             {
                 Text = text,
-                Location = new Point(x, y),
-                Size = new Size(w, h),
+                BaseColor = baseColor,
                 Font = font,
-                BackColor = backColor,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
                 TabStop = false
             };
-            btn.FlatAppearance.BorderSize = 0;
-            btn.FlatAppearance.MouseOverBackColor = ControlPaint.Light(backColor, 0.25f);
-            btn.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(backColor, 0.1f);
-            return btn;
         }
 
         private void OpenSettings()
@@ -271,7 +259,7 @@ namespace Flappy_Bird.Forms
         private void ResetAll()
         {
             var result = MessageBox.Show(
-                "Сбросить весь прогресс? Рекорд, монеты, скины и уровни будут удалены.",
+                "Сбросить весь прогресс?",
                 "Подтверждение",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
@@ -283,6 +271,8 @@ namespace Flappy_Bird.Forms
             _save.UnblockLevel = 1;
             _save.SelectedSkin = 0;
             _save.UnlockedSkins = new List<int> { 0 };
+            _save.LimitedSkins = new List<int>();
+            _save.CasesOpened = 0;
             _save.Volume = 80;
             _save.GravityMultiplier = 1.0f;
             _save.PipeGap = 160;
@@ -363,7 +353,7 @@ namespace Flappy_Bird.Forms
             float dt = (float)(now - _last).TotalSeconds;
             _last = now;
 
-            if (dt > 0.05f) dt = 0.05f; // защита от рывков при лагах
+            if (dt > 0.05f) dt = 0.05f;
 
             for (int i = _snow.Count - 1; i >= 0; i--)
             {
@@ -607,14 +597,15 @@ namespace Flappy_Bird.Forms
             g.TranslateTransform(_engine.Player.X, _engine.Player.Y);
             g.RotateTransform(_engine.Player.Angle);
 
-            var img = _assets.GenerateBirdForSkin(_save.SelectedSkin, _engine.Player.WingPhase);
             float r = _engine.Player.Radius * 3.2f;
-            bool limited = _save.SelectedSkin >= 10;
-            if (limited)
+
+            if (_save.SelectedSkin >= 10)
             {
                 using (var glow = new SolidBrush(Color.FromArgb(80, Color.Gold)))
                     g.FillEllipse(glow, -r / 2 - 10, -r / 2 - 10, r + 20, r + 20);
             }
+
+            var img = _assets.GenerateBirdForSkin(_save.SelectedSkin, _engine.Player.WingPhase);
             if (img != null)
                 g.DrawImage(img, -r / 2, -r / 2, r, r);
             else
@@ -651,7 +642,6 @@ namespace Flappy_Bird.Forms
                 g.DrawString(title, _fontTitle, brush, x, y);
             }
 
-            // Рекорд — с запасом ниже заголовка
             string rec = "РЕКОРД: " + _save.HighScore;
             var sizeRec = g.MeasureString(rec, _fontRec);
             float recX = (ClientSize.Width - sizeRec.Width) / 2f;

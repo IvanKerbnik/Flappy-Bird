@@ -2,17 +2,22 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Flappy_Bird.Core;
 using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>
-    /// Анимированное открытие кейса (рулетка скинов).
-    /// </summary>
+    /// <summary>Анимированное открытие кейса (рулетка скинов).</summary>
     public partial class CaseForm : Form
     {
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
+
         private readonly GameSaveData _save;
         private readonly AssetManager _assets;
         private readonly int _resultSkin;
@@ -42,7 +47,7 @@ namespace Flappy_Bird.Forms
             Text = "Открытие кейса";
             ClientSize = new Size(900, 520);
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
             MinimizeBox = false;
             DoubleBuffered = true;
@@ -58,6 +63,15 @@ namespace Flappy_Bird.Forms
             _timer.Tick += OnTick;
             _startTime = DateTime.Now;
             _timer.Start();
+
+            MouseDown += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left && e.Y < 40)
+                {
+                    ReleaseCapture();
+                    SendMessage(Handle, 0xA1, 0x2, 0);
+                }
+            };
         }
 
         private void BuildStrip()
@@ -91,8 +105,6 @@ namespace Flappy_Bird.Forms
 
             float elapsed = (float)(DateTime.Now - _startTime).TotalSeconds;
             float t = Math.Min(1f, elapsed / _duration);
-
-            // Ease-out cubic
             float ease = 1f - (float)Math.Pow(1f - t, 3.5);
             float targetScroll = CenterIndex * ItemW;
             float scroll = ease * targetScroll;
@@ -105,6 +117,13 @@ namespace Flappy_Bird.Forms
             {
                 DrawHeader(g, "ПОЗДРАВЛЯЕМ!");
                 DrawResult(g);
+            }
+
+            // Крестик
+            using (var pen = new Pen(Color.White, 3))
+            {
+                g.DrawLine(pen, ClientSize.Width - 30, 15, ClientSize.Width - 15, 30);
+                g.DrawLine(pen, ClientSize.Width - 15, 15, ClientSize.Width - 30, 30);
             }
         }
 
@@ -154,11 +173,9 @@ namespace Flappy_Bird.Forms
             int centerX = ClientSize.Width / 2;
             int centerY = 260;
 
-            // Центральная подсветка под стрелкой
             using (var highlight = new SolidBrush(Color.FromArgb(30, Color.Gold)))
                 g.FillRectangle(highlight, centerX - ItemW / 2, centerY - ItemH / 2 - 10, ItemW, ItemH + 20);
 
-            // Рисуем карточки, которые видны на экране
             int firstIndex = (int)Math.Floor((scroll - centerX) / ItemW) - 1;
             int lastIndex = (int)Math.Ceiling((scroll + centerX) / ItemW) + 1;
 
@@ -167,7 +184,6 @@ namespace Flappy_Bird.Forms
                 float x = centerX + (i * ItemW - scroll) - ItemW / 2;
                 float y = centerY - ItemH / 2;
 
-                // Карточка ровно под стрелкой?
                 bool isCenter = finished
                     ? Math.Abs((x + (ItemW - 12) / 2f) - centerX) < 20
                     : Math.Abs((x + (ItemW - 12) / 2f) - centerX) < ItemW / 2f;
@@ -175,7 +191,6 @@ namespace Flappy_Bird.Forms
                 DrawCard(g, new RectangleF(x, y, ItemW - 12, ItemH), _strip[i], isCenter);
             }
 
-            // Стрелки
             int topY = centerY - ItemH / 2 - 20;
             int bottomY = centerY + ItemH / 2 + 10;
 
@@ -247,6 +262,7 @@ namespace Flappy_Bird.Forms
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
+            if (e.X > ClientSize.Width - 35 && e.Y < 35) { Close(); return; }
             if (_finished) Close();
         }
     }

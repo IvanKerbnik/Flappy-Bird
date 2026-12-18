@@ -1,25 +1,22 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Flappy_Bird.Controls;
 using Flappy_Bird.Core;
 using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>
-    /// Магазин скинов и кейсов.
-    /// </summary>
+    /// <summary>Магазин скинов и кейсов.</summary>
     public partial class ShopForm : Form
     {
         private readonly GameSaveData _save;
         private readonly AssetManager _assets;
         private readonly Label _lblCoins;
         private readonly Panel _panel;
-        private Button _btnCase;
+        private GameButton _btnCase;
 
         /// <summary>Конструктор магазина.</summary>
-        /// <param name="save">Объект сохранения.</param>
-        /// <param name="assets">Менеджер текстур.</param>
         public ShopForm(GameSaveData save, AssetManager assets)
         {
             _save = save;
@@ -44,25 +41,21 @@ namespace Flappy_Bird.Forms
             };
             Controls.Add(_lblCoins);
 
-            _btnCase = new Button
+            _btnCase = new GameButton
             {
                 Text = $"🎁 Открыть кейс ({GameSaveData.CasePrice} монет)",
                 Location = new Point(420, 12),
-                Size = new Size(300, 36),
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                BackColor = Color.FromArgb(180, 90, 220),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Size = new Size(300, 42),
+                BaseColor = Color.FromArgb(180, 90, 220),
+                Font = new Font("Segoe UI", 11, FontStyle.Bold)
             };
-            _btnCase.FlatAppearance.BorderSize = 0;
             _btnCase.Click += (s, e) => OpenCase();
             Controls.Add(_btnCase);
 
             _panel = new Panel
             {
-                Location = new Point(20, 60),
-                Size = new Size(720, 480),
+                Location = new Point(20, 64),
+                Size = new Size(720, 476),
                 AutoScroll = true,
                 BackColor = Color.FromArgb(40, 45, 58)
             };
@@ -117,23 +110,19 @@ namespace Flappy_Bird.Forms
 
                 int price = AssetManager.GetSkinPrice(idx);
 
-                var btn = new Button
+                var btn = new GameButton
                 {
                     Text = unlocked
                         ? (_save.SelectedSkin == idx ? "Выбран" : "Выбрать")
-                        : (limited ? "Только из кейса" : $"{price} монет"),
+                        : (limited ? "Кейс" : $"{price} монет"),
                     Location = new Point(10, 125),
                     Size = new Size(cellW - 30, 36),
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                    BackColor = unlocked
+                    BaseColor = unlocked
                         ? (_save.SelectedSkin == idx ? Color.SeaGreen : Color.SteelBlue)
                         : (limited ? Color.FromArgb(120, 80, 160) : Color.FromArgb(180, 140, 40)),
-                    ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Cursor = unlocked || !limited ? Cursors.Hand : Cursors.Default,
+                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
                     Enabled = unlocked || !limited
                 };
-                btn.FlatAppearance.BorderSize = 0;
                 btn.Click += (s, e) => OnSkinClick(idx, price, unlocked, limited);
 
                 cell.Controls.Add(btn);
