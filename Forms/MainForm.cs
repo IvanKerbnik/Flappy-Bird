@@ -33,11 +33,11 @@ namespace Flappy_Bird.Forms
 
         public MainForm()
         {
-            Text = "Flappy Bird Arcade";
+            Text = "Flappy Bird";
             ClientSize = new Size(800, 600);
-            MinimumSize = new Size(800, 600);
-            MaximizeBox = false;
-            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MinimumSize = new Size(640, 480);
+            MaximizeBox = true;
+            FormBorderStyle = FormBorderStyle.Sizable;
             DoubleBuffered = true;
             BackColor = Color.SkyBlue;
             KeyPreview = true;
@@ -114,36 +114,73 @@ namespace Flappy_Bird.Forms
                 _snow.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
         }
 
+        private void LayoutMenuButtons()
+        {
+            int w = ClientSize.Width;
+            int h = ClientSize.Height;
+
+            int btnW = 220;
+            int btnH = 46;
+            int gap = 12;
+            int colGap = 40;
+
+            // Центр экрана
+            int centerX = w / 2;
+            int centerY = h / 2;
+
+            // Левая колонка
+            int leftX = centerX - btnW - colGap / 2;
+            // Правая колонка
+            int rightX = centerX + colGap / 2;
+
+            // Верхняя точка — чуть выше центра
+            int startY = centerY - 140;
+
+            _btnPlay.Location = new Point(leftX, startY);
+            _btnShop.Location = new Point(leftX, startY + (btnH + gap));
+            _btnSettings.Location = new Point(leftX, startY + (btnH + gap) * 2);
+
+            _btnLvl1.Location = new Point(rightX, startY);
+            _btnLvl2.Location = new Point(rightX, startY + (btnH + gap));
+            _btnLvl3.Location = new Point(rightX, startY + (btnH + gap) * 2);
+
+            // Нижний ряд
+            int bottomY = startY + (btnH + gap) * 3 + 10;
+            _btnReset.Location = new Point(leftX, bottomY);
+            _btnExit.Location = new Point(rightX, bottomY);
+
+            foreach (var b in new[] { _btnPlay, _btnShop, _btnSettings, _btnLvl1, _btnLvl2, _btnLvl3, _btnReset, _btnExit })
+                b.Size = new Size(btnW, btnH);
+        }
+
+
         private void CreateMenuButtons()
         {
             Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
             Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
-            // Левая колонка: основные действия
-            _btnPlay = MakeButton("▶  ИГРАТЬ", 140, 230, 220, 56, Color.FromArgb(60, 180, 75), btnFont);
+            _btnPlay = MakeButton("▶  ИГРАТЬ", 0, 0, 220, 52, Color.FromArgb(60, 180, 75), btnFont);
             _btnPlay.Click += (s, e) => StartLevel(1);
 
-            _btnShop = MakeButton("🛒  Магазин", 140, 300, 220, 46, Color.FromArgb(150, 90, 200), btnFont);
+            _btnShop = MakeButton("🛒  Магазин", 0, 0, 220, 46, Color.FromArgb(150, 90, 200), btnFont);
             _btnShop.Click += (s, e) => OpenShop();
 
-            _btnSettings = MakeButton("⚙  Настройки", 140, 356, 220, 46, Color.FromArgb(90, 120, 140), btnFont);
+            _btnSettings = MakeButton("⚙  Настройки", 0, 0, 220, 46, Color.FromArgb(90, 120, 140), btnFont);
             _btnSettings.Click += (s, e) => OpenSettings();
 
-            // Правая колонка: уровни
-            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 440, 230, 220, 46, Color.FromArgb(240, 180, 20), btnFont);
+            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 0, 0, 220, 46, Color.FromArgb(240, 180, 20), btnFont);
             _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 440, 286, 220, 46, Color.FromArgb(230, 120, 30), btnFont);
+            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 0, 0, 220, 46, Color.FromArgb(230, 120, 30), btnFont);
             _btnLvl2.Click += (s, e) => StartLevel(2);
 
-            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 440, 342, 220, 46, Color.FromArgb(60, 70, 160), btnFont);
+            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 0, 0, 220, 46, Color.FromArgb(60, 70, 160), btnFont);
             _btnLvl3.Click += (s, e) => StartLevel(3);
 
-            // Нижний ряд: сброс и выход
-            _btnReset = MakeButton("♻  Сбросить всё", 140, 470, 220, 44, Color.FromArgb(130, 90, 160), smallFont);
+            _btnReset = MakeButton("♻  Сбросить всё", 0, 0, 220, 46, Color.FromArgb(130, 90, 160), smallFont);
             _btnReset.Click += (s, e) => ResetAll();
 
-            _btnExit = MakeButton("✖  Выход", 440, 470, 220, 44, Color.FromArgb(220, 60, 50), smallFont);
+            _btnExit = MakeButton("✖  Выход", 0, 0, 220, 46, Color.FromArgb(220, 60, 50), smallFont);
             _btnExit.Click += (s, e) => Application.Exit();
 
             Controls.AddRange(new Control[]
@@ -152,6 +189,14 @@ namespace Flappy_Bird.Forms
         _btnLvl1, _btnLvl2, _btnLvl3,
         _btnReset, _btnExit
             });
+            LayoutMenuButtons();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (_btnPlay != null)
+                LayoutMenuButtons();
         }
 
         private Button MakeButton(string text, int x, int y, int w, int h, Color backColor, Font font)
@@ -268,6 +313,21 @@ namespace Flappy_Bird.Forms
             else if (e.KeyCode == Keys.D1) StartLevel(1);
             else if (e.KeyCode == Keys.D2 && _save.UnblockLevel >= 2) StartLevel(2);
             else if (e.KeyCode == Keys.D3 && _save.UnblockLevel >= 3) StartLevel(3);
+            if (e.KeyCode == Keys.F11)
+            {
+                if (FormBorderStyle == FormBorderStyle.None)
+                {
+                    FormBorderStyle = FormBorderStyle.Sizable;
+                    WindowState = FormWindowState.Normal;
+                }
+                else
+                {
+                    FormBorderStyle = FormBorderStyle.None;
+                    WindowState = FormWindowState.Maximized;
+                }
+                return;
+            }
+
         }
 
         private void BackToMenu()
@@ -489,12 +549,15 @@ namespace Flappy_Bird.Forms
 
         private void DrawParallax(Graphics g)
         {
-            // 1. Дальние облака (самые медленные)
+            int w = ClientSize.Width;
+            int h = ClientSize.Height;
+
+            // 1. Дальние облака
             float o0 = _engine.ParallaxOffset * 0.08f % 300;
             var cloudSoft = _assets.Get("cloud_soft.png");
             if (cloudSoft != null)
             {
-                for (int i = -1; i < 6; i++)
+                for (int i = -1; i * 300 - o0 < w + 300; i++)
                     g.DrawImage(cloudSoft, i * 300 - o0, 50 + (i % 2) * 40, 240, 110);
             }
 
@@ -503,7 +566,7 @@ namespace Flappy_Bird.Forms
             var cloud = _assets.Get("cloud.png");
             if (cloud != null)
             {
-                for (int i = -1; i < 6; i++)
+                for (int i = -1; i * 280 - o1 < w + 280; i++)
                     g.DrawImage(cloud, i * 280 - o1, 90, 240, 120);
             }
 
@@ -512,8 +575,8 @@ namespace Flappy_Bird.Forms
             var mFar = _assets.Get("mountain_far.png");
             if (mFar != null)
             {
-                for (int i = -1; i < 5; i++)
-                    g.DrawImage(mFar, i * 500 - oFar, ClientSize.Height - 360, 500, 260);
+                for (int i = -1; i * 500 - oFar < w + 500; i++)
+                    g.DrawImage(mFar, i * 500 - oFar, h - 360, 500, 260);
             }
 
             // 4. Ближние горы
@@ -521,41 +584,26 @@ namespace Flappy_Bird.Forms
             var mountain = _assets.Get("mountain.png");
             if (mountain != null)
             {
-                for (int i = -1; i < 5; i++)
-                    g.DrawImage(mountain, i * 360 - o2, ClientSize.Height - 300, 360, 260);
+                for (int i = -1; i * 360 - o2 < w + 360; i++)
+                    g.DrawImage(mountain, i * 360 - o2, h - 300, 360, 260);
             }
 
-            // 5. Туман (мягкий, только днём и вечером)
-            if (_engine.Level != 3)
-            {
-                float oFog = _engine.ParallaxOffset * 0.42f % 400;
-                var fog = _assets.Get("fog.png");
-                if (fog != null)
-                {
-                    for (int i = -1; i < 4; i++)
-                        g.DrawImage(fog, i * 400 - oFog, ClientSize.Height - 230, 400, 160);
-                }
-            }
-
-            // 6. Кусты
+            // 5. Кусты
             float o3 = _engine.ParallaxOffset * 0.55f % 220;
             var bush = _assets.Get(_engine.Level == 3 ? "bush_dark.png" : "bush.png");
             if (bush != null)
             {
-                for (int i = -1; i < 6; i++)
-                    g.DrawImage(bush, i * 220 - o3, ClientSize.Height - 170, 220, 130);
+                for (int i = -1; i * 220 - o3 < w + 220; i++)
+                    g.DrawImage(bush, i * 220 - o3, h - 170, 220, 130);
             }
 
-            // 7. Земля (единый слой с травой)
+            // 6. Земля (бесшовная, шаг 400)
             float oGround = _engine.ParallaxOffset * 0.75f % 400;
             var ground = _assets.Get("ground.png");
             if (ground != null)
             {
-                // Рисуем с перекрытием в 1 пиксель, чтобы не было щелей
-                for (int i = -1; i < 5; i++)
-                {
-                    g.DrawImage(ground, i * 399 - oGround, ClientSize.Height - 120, 400, 120);
-                }
+                for (int i = -1; i * 400 - oGround < w + 400; i++)
+                    g.DrawImage(ground, i * 400 - oGround, h - 120, 400, 120);
             }
         }
 
@@ -592,25 +640,30 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
+            // Заголовок
             using (var font = new Font("Segoe UI", 36, FontStyle.Bold))
             {
                 string title = "FLAPPY BIRD";
                 var size = g.MeasureString(title, font);
                 float x = (ClientSize.Width - size.Width) / 2f;
-                float y = 80f;
+                float y = 60f;
+
                 using (var shadow = new SolidBrush(Color.FromArgb(120, Color.Black)))
                     g.DrawString(title, font, shadow, x + 3, y + 3);
+
                 using (var brush = new SolidBrush(Color.White))
                     g.DrawString(title, font, brush, x, y);
             }
 
-            using (var font = new Font("Segoe UI", 12))
+            // Рекорд — ниже заголовка, с запасом
+            using (var font = new Font("Segoe UI", 14, FontStyle.Bold))
             {
                 string rec = "Рекорд: " + _save.HighScore;
                 var size = g.MeasureString(rec, font);
                 float x = (ClientSize.Width - size.Width) / 2f;
-                float y = 150f;
-                using (var brush = new SolidBrush(Color.FromArgb(220, Color.White)))
+                float y = 60f + 70f; // заголовок ~70px высотой
+
+                using (var brush = new SolidBrush(Color.FromArgb(230, Color.White)))
                     g.DrawString(rec, font, brush, x, y);
             }
         }
