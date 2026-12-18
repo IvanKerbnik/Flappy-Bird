@@ -2,20 +2,28 @@
 using System.Diagnostics;
 using System.IO;
 using System.Media;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Flappy_Bird.Core
 {
     /// <summary>
-    /// Менеджер звуков: фон через PlayLooping, эффекты через временные SoundPlayer.
+    /// Менеджер звуков: фон через SoundPlayer (приглушённый WAV), эффекты через MCI (sfx).
     /// </summary>
     public class SoundManager
     {
+        [DllImport("winmm.dll", CharSet = CharSet.Auto)]
+        private static extern int mciSendString(string cmd, StringBuilder buffer, int bufferSize, IntPtr hwnd);
+
         private readonly string _soundsDir;
         private SoundPlayer _bgm;
         private bool _bgmPlaying;
 
         /// <summary>Громкость 0-100 (0 — выкл).</summary>
         public int Volume { get; set; } = 80;
+
+        /// <summary>Множитель громкости фона (0.35 — тише эффектов).</summary>
+        private const float BgmQuietFactor = 0.35f;
 
         public SoundManager()
         {
@@ -25,7 +33,10 @@ namespace Flappy_Bird.Core
             {
                 try
                 {
-                    _bgm = new SoundPlayer(bgmPath);
+                    byte[] wav = File.ReadAllBytes(bgmPath);
+                    byte[] quietWav = ScaleWavVolume(wav, BgmQuietFactor);
+                    var ms = new MemoryStream(quietWav);
+                    _bgm = new SoundPlayer(ms);
                     _bgm.Load();
                 }
                 catch (Exception ex)
@@ -34,9 +45,13 @@ namespace Flappy_Bird.Core
                     _bgm = null;
                 }
             }
+            else
+            {
+                Debug.WriteLine($"bgm.wav не найден: {bgmPath}");
+            }
         }
 
-        /// <summary>Запуск фоновой музыки (цикл).</summary>
+        /// <summary>Запуск фоновой музыки.</summary>
         public void StartBgm()
         {
             if (_bgm == null || Volume <= 0 || _bgmPlaying) return;
@@ -47,7 +62,7 @@ namespace Flappy_Bird.Core
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Ошибка запуска фона: {ex.Message}");
+                Debug.WriteLine($"Ошибка запуска bgm: {ex.Message}");
             }
         }
 
@@ -62,11 +77,11 @@ namespace Flappy_Bird.Core
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Ошибка остановки фона: {ex.Message}");
+                Debug.WriteLine($"Ошибка остановки bgm: {ex.Message}");
             }
         }
 
-        /// <summary>Применяет новую громкость (перезапуск фона).</summary>
+        /// <summary>Применяет новую громкость к фону.</summary>
         public void ApplyBgmVolume()
         {
             if (_bgmPlaying && Volume > 0)
@@ -93,13 +108,74 @@ namespace Flappy_Bird.Core
 
             try
             {
-                // Каждый эффект — новый экземпляр SoundPlayer, чтобы не трогать фон
-                var sp = new SoundPlayer(path);
-                sp.Play();
+                Mci("close sfx");
+                int open = Mci($"open \"{path}\" type waveaudio alias sfx");
+                if (open != 0)
+                {
+                    Debug.WriteLine($"MCI open sfx failed: {open}");
+                    return;
+                }
+
+                Mci($"setaudio sfx volume to {Volume * 10}");
+                Mci("play sfx from 0");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Ошибка эффекта {fileName}: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Масштабирует амплитуду PCM WAV (16-bit) на заданный коэффициент.
+        /// </summary>
+        /// <param name="wav">Исходные байты WAV.</param>
+        /// <param name="factor">Коэффициент (0..1).</param>
+        /// <returns>Новый массив байтов WAV.</returns>
+        private static byte[] ScaleWavVolume(byte[] wav, float factor)
+        {
+            if (factor >= 1f) return wav;
+
+            byte[] result = (byte[])wav.Clone();
+
+            // Ищем начало данных "data"
+            int dataIndex = -1;
+            for (int i = 0; i < result.Length - 4; i++)
+            {
+                if (result[i] == 'd' && result[i + 1] == 'a' && result[i + 2] == 't' && result[i + 3] == 'a')
+                {
+                    dataIndex = i + 8;
+                    break;
+                }
+            }
+
+            if (dataIndex < 0 || dataIndex + 4 >= result.Length) return result;
+
+            for (int i = dataIndex; i + 1 < result.Length; i += 2)
+            {
+                short sample = BitConverter.ToInt16(result, i);
+                sample = (short)(sample * factor);
+                byte[] bytes = BitConverter.GetBytes(sample);
+                result[i] = bytes[0];
+                result[i + 1] = bytes[1];
+            }
+
+            return result;
+        }
+
+        private static int Mci(string cmd)
+        {
+            try
+            {
+                var sb = new StringBuilder(256);
+                int res = mciSendString(cmd, sb, sb.Capacity, IntPtr.Zero);
+                if (res != 0)
+                    Debug.WriteLine($"MCI '{cmd}' -> {res}: {sb}");
+                return res;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"MCI exception: {ex.Message}");
+                return -1;
             }
         }
     }
