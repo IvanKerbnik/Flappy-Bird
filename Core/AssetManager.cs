@@ -535,13 +535,13 @@ namespace Flappy_Bird.Core
 
         private Bitmap GeneratePipeCapCore(Color c1, Color c2, Color c3)
         {
-            var bmp = new Bitmap(104, 36);
+            var bmp = new Bitmap(104, 32); // высота 32, без прозрачных полос
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.Clear(Color.Transparent);
+                g.Clear(c1); // фон заливаем, без прозрачности
 
-                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 104, 36), c1, c2, 90f))
+                using (var brush = new LinearGradientBrush(new Rectangle(0, 0, 104, 32), c1, c2, 90f))
                     g.FillRectangle(brush, 0, 0, 104, 32);
 
                 using (var hi = new SolidBrush(Color.FromArgb(120, Color.White)))

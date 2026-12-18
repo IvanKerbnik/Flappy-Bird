@@ -477,16 +477,25 @@ namespace Flappy_Bird.Forms
             var cap = _assets.Get($"pipe_cap{suffix}.png");
             if (body == null || cap == null) return;
 
+            float x = pipe.X;
+            float w = pipe.Width;
+            int capH = 30;
+
             if (!bottom)
             {
-                g.DrawImage(body, pipe.X, 0, pipe.Width, pipe.GapY);
-                g.DrawImage(cap, pipe.X - 5, pipe.GapY - 30, pipe.Width + 10, 30);
+                // Верхняя труба
+                float capY = pipe.GapY - capH;
+                // Тело рисуем с перекрытием 2px под крышку
+                g.DrawImage(body, x, 0, w, capY + 2);
+                g.DrawImage(cap, x, capY, w, capH);
             }
             else
             {
-                float y = pipe.GapY + pipe.GapHeight;
-                g.DrawImage(cap, pipe.X - 5, y, pipe.Width + 10, 30);
-                g.DrawImage(body, pipe.X, y + 30, pipe.Width, ClientSize.Height - (y + 30));
+                // Нижняя труба
+                float capY = pipe.GapY + pipe.GapHeight;
+                g.DrawImage(cap, x, capY, w, capH);
+                // Тело с перекрытием 2px под крышку
+                g.DrawImage(body, x, capY + capH - 2, w, ClientSize.Height - (capY + capH - 2));
             }
         }
 
@@ -557,8 +566,8 @@ namespace Flappy_Bird.Forms
             var cloudSoft = _assets.Get("cloud_soft.png");
             if (cloudSoft != null)
             {
-                for (int i = -1; i * 300 - o0 < w + 300; i++)
-                    g.DrawImage(cloudSoft, i * 300 - o0, 50 + (i % 2) * 40, 240, 110);
+                for (int i = -1; i * 300 - o0 < ClientSize.Width + 300; i++)
+                    g.DrawImage(cloudSoft, i * 300 - (int)o0, 50 + (i % 2) * 40, 302, 110);
             }
 
             // 2. Облака ближе
@@ -566,8 +575,8 @@ namespace Flappy_Bird.Forms
             var cloud = _assets.Get("cloud.png");
             if (cloud != null)
             {
-                for (int i = -1; i * 280 - o1 < w + 280; i++)
-                    g.DrawImage(cloud, i * 280 - o1, 90, 240, 120);
+                for (int i = -1; i * 280 - o1 < ClientSize.Width + 280; i++)
+                    g.DrawImage(cloud, i * 280 - (int)o1, 90, 282, 120);
             }
 
             // 3. Далёкие горы
@@ -575,8 +584,8 @@ namespace Flappy_Bird.Forms
             var mFar = _assets.Get("mountain_far.png");
             if (mFar != null)
             {
-                for (int i = -1; i * 500 - oFar < w + 500; i++)
-                    g.DrawImage(mFar, i * 500 - oFar, h - 360, 500, 260);
+                for (int i = -1; i * 500 - oFar < ClientSize.Width + 500; i++)
+                    g.DrawImage(mFar, i * 500 - (int)oFar, ClientSize.Height - 360, 502, 260);
             }
 
             // 4. Ближние горы
@@ -584,8 +593,8 @@ namespace Flappy_Bird.Forms
             var mountain = _assets.Get("mountain.png");
             if (mountain != null)
             {
-                for (int i = -1; i * 360 - o2 < w + 360; i++)
-                    g.DrawImage(mountain, i * 360 - o2, h - 300, 360, 260);
+                for (int i = -1; i * 360 - o2 < ClientSize.Width + 360; i++)
+                    g.DrawImage(mountain, i * 360 - (int)o2, ClientSize.Height - 300, 362, 260);
             }
 
             // 5. Кусты
@@ -593,21 +602,17 @@ namespace Flappy_Bird.Forms
             var bush = _assets.Get(_engine.Level == 3 ? "bush_dark.png" : "bush.png");
             if (bush != null)
             {
-                for (int i = -1; i * 220 - o3 < w + 220; i++)
-                    g.DrawImage(bush, i * 220 - o3, h - 170, 220, 130);
+                for (int i = -1; i * 220 - o3 < ClientSize.Width + 220; i++)
+                    g.DrawImage(bush, i * 220 - (int)o3, ClientSize.Height - 170, 222, 130);
             }
 
             // 6. Земля (бесшовная, перекрытие 2px)
             float oGround = _engine.ParallaxOffset * 0.75f % 400;
-            int groundOffset = (int)Math.Floor(oGround);
             var ground = _assets.Get("ground.png");
             if (ground != null)
             {
-                for (int i = -1; i * 400 - groundOffset < ClientSize.Width + 400; i++)
-                {
-                    // Рисуем с шириной 402 (на 2px шире), чтобы перекрыть стык
-                    g.DrawImage(ground, i * 400 - groundOffset, ClientSize.Height - 120, 402, 120);
-                }
+                for (int i = -1; i * 400 - oGround < ClientSize.Width + 400; i++)
+                    g.DrawImage(ground, i * 400 - (int)oGround, ClientSize.Height - 120, 402, 120);
             }
         }
 
