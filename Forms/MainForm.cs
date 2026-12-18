@@ -117,33 +117,41 @@ namespace Flappy_Bird.Forms
         private void CreateMenuButtons()
         {
             Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
+            Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
-            _btnPlay = MakeButton("▶  ИГРАТЬ", 300, 200, 200, 52, Color.FromArgb(60, 180, 75), btnFont);
+            // Левая колонка: основные действия
+            _btnPlay = MakeButton("▶  ИГРАТЬ", 140, 230, 220, 56, Color.FromArgb(60, 180, 75), btnFont);
             _btnPlay.Click += (s, e) => StartLevel(1);
 
-            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 300, 260, 200, 42, Color.FromArgb(240, 180, 20), btnFont);
-            _btnLvl1.Click += (s, e) => StartLevel(1);
+            _btnShop = MakeButton("🛒  Магазин", 140, 300, 220, 46, Color.FromArgb(150, 90, 200), btnFont);
+            _btnShop.Click += (s, e) => OpenShop();
 
-            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 300, 305, 200, 42, Color.FromArgb(230, 120, 30), btnFont);
-            _btnLvl2.Click += (s, e) => StartLevel(2);
-
-            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 300, 350, 200, 42, Color.FromArgb(60, 70, 160), btnFont);
-            _btnLvl3.Click += (s, e) => StartLevel(3);
-
-            _btnSettings = MakeButton("⚙  Настройки", 300, 400, 200, 42, Color.FromArgb(90, 120, 140), btnFont);
+            _btnSettings = MakeButton("⚙  Настройки", 140, 356, 220, 46, Color.FromArgb(90, 120, 140), btnFont);
             _btnSettings.Click += (s, e) => OpenSettings();
 
-            _btnExit = MakeButton("✖  Выход", 300, 500, 200, 42, Color.FromArgb(220, 60, 50), btnFont);
-            _btnExit.Click += (s, e) => Application.Exit();
+            // Правая колонка: уровни
+            _btnLvl1 = MakeButton("☀  День (Ур. 1)", 440, 230, 220, 46, Color.FromArgb(240, 180, 20), btnFont);
+            _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnReset = MakeButton("♻  Сбросить всё", 300, 450, 200, 42, Color.FromArgb(130, 90, 160), btnFont);
+            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", 440, 286, 220, 46, Color.FromArgb(230, 120, 30), btnFont);
+            _btnLvl2.Click += (s, e) => StartLevel(2);
+
+            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", 440, 342, 220, 46, Color.FromArgb(60, 70, 160), btnFont);
+            _btnLvl3.Click += (s, e) => StartLevel(3);
+
+            // Нижний ряд: сброс и выход
+            _btnReset = MakeButton("♻  Сбросить всё", 140, 470, 220, 44, Color.FromArgb(130, 90, 160), smallFont);
             _btnReset.Click += (s, e) => ResetAll();
 
-            _btnShop = MakeButton("🛒  Магазин", 300, 445, 200, 42, Color.FromArgb(150, 90, 200), btnFont);
-            _btnShop.Click += (s, e) => OpenShop();
-            Controls.Add(_btnShop);
+            _btnExit = MakeButton("✖  Выход", 440, 470, 220, 44, Color.FromArgb(220, 60, 50), smallFont);
+            _btnExit.Click += (s, e) => Application.Exit();
 
-            Controls.AddRange(new Control[] { _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnExit });
+            Controls.AddRange(new Control[]
+            {
+        _btnPlay, _btnShop, _btnSettings,
+        _btnLvl1, _btnLvl2, _btnLvl3,
+        _btnReset, _btnExit
+            });
         }
 
         private Button MakeButton(string text, int x, int y, int w, int h, Color backColor, Font font)
@@ -181,13 +189,13 @@ namespace Flappy_Bird.Forms
         private void SetMenuVisible(bool visible)
         {
             _btnPlay.Visible = visible;
+            _btnShop.Visible = visible;
+            _btnSettings.Visible = visible;
             _btnLvl1.Visible = visible;
             _btnLvl2.Visible = visible;
             _btnLvl3.Visible = visible;
-            _btnSettings.Visible = visible;
-            _btnExit.Visible = visible;
-            _btnShop.Visible = visible;
             _btnReset.Visible = visible;
+            _btnExit.Visible = visible;
 
             _btnLvl2.Enabled = _save.UnblockLevel >= 2;
             _btnLvl3.Enabled = _save.UnblockLevel >= 3;
@@ -199,7 +207,11 @@ namespace Flappy_Bird.Forms
 
         private void ResetAll()
         {
-            var result = MessageBox.Show("Сбросить весь прогресс? Рекорд, монеты, скины и уровни будут удалены.", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            var result = MessageBox.Show(
+                "Сбросить весь прогресс? Рекорд, монеты, скины и уровни будут удалены.",
+                "Подтверждение",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
 
             if (result != DialogResult.Yes) return;
 
