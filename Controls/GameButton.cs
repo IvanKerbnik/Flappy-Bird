@@ -6,55 +6,57 @@ using System.Windows.Forms;
 namespace Flappy_Bird.Controls
 {
     /// <summary>
-    /// Кастомная кнопка в игровом стиле (градиент, скругление, тень).
+    /// Кастомная кнопка в игровом стиле (наследуется от Control, без системной рамки).
     /// </summary>
-    public class GameButton : Button
+    public class GameButton : Control
     {
-        /// <summary>Основной цвет.</summary>
+        /// <summary>Основной цвет кнопки.</summary>
         public Color BaseColor { get; set; } = Color.FromArgb(60, 180, 75);
 
         /// <summary>Радиус скругления.</summary>
         public int CornerRadius { get; set; } = 14;
 
         private bool _hover;
+        private bool _pressed;
 
         /// <summary>Конструктор кнопки.</summary>
         public GameButton()
         {
-            FlatStyle = FlatStyle.Flat;
-            FlatAppearance.BorderSize = 0;
-            BackColor = Color.Transparent;
-            ForeColor = Color.White;
-            Font = new Font("Segoe UI", 13, FontStyle.Bold);
-            Cursor = Cursors.Hand;
-            SetStyle(ControlStyles.AllPaintingInWmPaint |
+            SetStyle(ControlStyles.SupportsTransparentBackColor |
+                     ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw, true);
 
+            BackColor = Color.Transparent;
+            ForeColor = Color.White;
+            Font = new Font("Segoe UI", 13, FontStyle.Bold);
+            Cursor = Cursors.Hand;
+            TabStop = false;
+
             MouseEnter += (s, e) => { _hover = true; Invalidate(); };
-            MouseLeave += (s, e) => { _hover = false; Invalidate(); };
+            MouseLeave += (s, e) => { _hover = false; _pressed = false; Invalidate(); };
+            MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) { _pressed = true; Invalidate(); } };
+            MouseUp += (s, e) => { _pressed = false; Invalidate(); };
         }
 
-        protected override void OnPaint(PaintEventArgs pevent)
+        protected override void OnPaint(PaintEventArgs e)
         {
-            var g = pevent.Graphics;
+            var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            var rect = new Rectangle(2, 2, Width - 4, Height - 4);
+            var rect = new Rectangle(1, 1, Width - 2, Height - 3);
 
             using (var path = RoundedRect(rect, CornerRadius))
             {
-                using (var shadow = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
-                {
-                    var shadowRect = rect;
-                    shadowRect.Offset(2, 3);
-                    using (var shadowPath = RoundedRect(shadowRect, CornerRadius))
-                        g.FillPath(shadow, shadowPath);
-                }
-
                 Color top = _hover ? ControlPaint.Light(BaseColor, 0.25f) : ControlPaint.Light(BaseColor, 0.1f);
                 Color bottom = _hover ? BaseColor : ControlPaint.Dark(BaseColor, 0.15f);
+
+                if (_pressed)
+                {
+                    top = ControlPaint.Dark(BaseColor, 0.1f);
+                    bottom = ControlPaint.Dark(BaseColor, 0.25f);
+                }
 
                 using (var brush = new LinearGradientBrush(rect, top, bottom, 90f))
                     g.FillPath(brush, path);
@@ -70,8 +72,14 @@ namespace Flappy_Bird.Controls
             using (var shadow = new SolidBrush(Color.FromArgb(140, Color.Black)))
                 g.DrawString(Text, Font, shadow, tx + 1, ty + 2);
 
-            using (var brush = new SolidBrush(ForeColor))
+            using (var brush = new SolidBrush(Enabled ? ForeColor : Color.FromArgb(120, Color.White)))
                 g.DrawString(Text, Font, brush, tx, ty);
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            if (!Enabled) return;
+            base.OnClick(e);
         }
 
         private static GraphicsPath RoundedRect(Rectangle rect, int radius)

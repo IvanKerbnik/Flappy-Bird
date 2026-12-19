@@ -128,7 +128,7 @@ namespace Flappy_Bird.Forms
 
         private void CreateMenuButtons()
         {
-            Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
+            Font btnFont = new Font("Segoe UI Symbol", 13, FontStyle.Bold);
             Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
             _btnPlay = MakeButton("▶  ИГРАТЬ", Color.FromArgb(60, 180, 75), btnFont);
@@ -143,10 +143,10 @@ namespace Flappy_Bird.Forms
             _btnLvl1 = MakeButton("☀  День (Ур. 1)", Color.FromArgb(240, 180, 20), btnFont);
             _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnLvl2 = MakeButton("🌅  Вечер (Ур. 2)", Color.FromArgb(230, 120, 30), btnFont);
+            _btnLvl2 = MakeButton("☾  Вечер (Ур. 2)", Color.FromArgb(230, 120, 30), btnFont);
             _btnLvl2.Click += (s, e) => StartLevel(2);
 
-            _btnLvl3 = MakeButton("🌙  Ночь (Ур. 3)", Color.FromArgb(60, 70, 160), btnFont);
+            _btnLvl3 = MakeButton("☽  Ночь (Ур. 3)", Color.FromArgb(60, 70, 160), btnFont);
             _btnLvl3.Click += (s, e) => StartLevel(3);
 
             _btnReset = MakeButton("♻  Сбросить всё", Color.FromArgb(130, 90, 160), smallFont);

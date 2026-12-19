@@ -11,7 +11,7 @@ namespace Flappy_Bird.Forms
 {
     /// <summary>Анимированное открытие кейса (рулетка скинов).</summary>
     public partial class CaseForm : Form
-    {
+    { 
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
 
