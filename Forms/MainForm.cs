@@ -20,6 +20,8 @@ namespace Flappy_Bird.Forms
         private DateTime _last;
 
         private readonly List<PointF> _snow = new List<PointF>();
+        private readonly List<PointF> _windParticles = new List<PointF>();
+        private readonly List<float> _windPhases = new List<float>();
         private readonly List<PointF> _stars = new List<PointF>();
         private readonly Random _rnd = new Random();
         private float _shakeTime = 0f;
@@ -127,6 +129,12 @@ namespace Flappy_Bird.Forms
 
             for (int i = 0; i < 25; i++)
                 _snow.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
+
+            for (int i = 0; i < 30; i++)
+            {
+                _windParticles.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
+                _windPhases.Add((float)_rnd.NextDouble() * 6.28f);
+            }
 
             for (int i = 0; i < 25; i++)
                 _stars.Add(new PointF((float)_rnd.NextDouble(), (float)_rnd.NextDouble()));
@@ -399,6 +407,29 @@ namespace Flappy_Bird.Forms
                 _snow[i] = p;
             }
 
+            if (_engine.Level == 3 && _engine.State == GameState.Playing)
+            {
+                float wind = _engine.Wind;
+                float speed = 300f + Math.Abs(wind) * 400f;
+
+                for (int i = 0; i < _windParticles.Count; i++)
+                {
+                    var p = _windParticles[i];
+                    float phase = _windPhases[i];
+
+                    p.X -= speed * dt;
+                    p.Y += (float)Math.Sin(p.X * 0.01f + phase) * 30f * dt;
+
+                    if (p.X < -50)
+                    {
+                        p.X = ClientSize.Width + 50;
+                        p.Y = _rnd.Next(ClientSize.Height);
+                    }
+
+                    _windParticles[i] = p;
+                }
+            }
+
             if (_shakeTime > 0) _shakeTime -= dt;
 
             _engine.Update(dt, ClientSize.Width, ClientSize.Height);
@@ -451,6 +482,7 @@ namespace Flappy_Bird.Forms
 
             DrawParallax(g);
             DrawWeather(g);
+            DrawWind(g);
 
             foreach (var pipe in _engine.Pipes)
             {
@@ -498,7 +530,32 @@ namespace Flappy_Bird.Forms
                 DrawBackground(g);
             }
         }
+        private void DrawWind(Graphics g)
+        {
+            if (_engine.Level != 3 || _engine.State != GameState.Playing) return;
 
+            float wind = _engine.Wind;
+            float dir = wind >= 0 ? 1f : -1f;
+
+            foreach (var p in _windParticles)
+            {
+                // Длина и прозрачность зависят от силы ветра
+                float len = 30f + Math.Abs(wind) * 80f;
+                int alpha = 40 + (int)(Math.Abs(wind) * 120);
+
+                using (var pen = new Pen(Color.FromArgb(alpha, Color.White), 1.5f))
+                {
+                    // Изогнутая линия (лёгкая синусоида)
+                    var points = new[]
+                    {
+                new PointF(p.X, p.Y),
+                new PointF(p.X + len * dir * 0.5f, p.Y + (float)Math.Sin(p.X * 0.02f) * 4f),
+                new PointF(p.X + len * dir, p.Y)
+            };
+                    g.DrawCurve(pen, points);
+                }
+            }
+        }
         private void DrawWeather(Graphics g)
         {
             if (_engine.Level == 3 && _engine.State == GameState.Playing)
