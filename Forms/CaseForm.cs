@@ -32,10 +32,10 @@ namespace Flappy_Bird.Forms
         private const int ItemW = 150;
         private const int ItemH = 180;
 
-        private readonly Font _fontTitle = new Font("Segoe UI", 28, FontStyle.Bold);
-        private readonly Font _fontName = new Font("Segoe UI", 18, FontStyle.Bold);
-        private readonly Font _fontSmall = new Font("Segoe UI", 10, FontStyle.Bold);
-        private readonly Font _fontHint = new Font("Segoe UI", 11);
+        private readonly Font _fontTitle = new Font("Segoe UI Semibold", 28, FontStyle.Bold);
+        private readonly Font _fontName = new Font("Segoe UI Semibold", 18, FontStyle.Bold);
+        private readonly Font _fontSmall = new Font("Segoe UI Semibold", 10, FontStyle.Bold);
+        private readonly Font _fontHint = new Font("Segoe UI Semibold", 11);
 
         /// <summary>Конструктор анимации кейса.</summary>
         public CaseForm(GameSaveData save, AssetManager assets, int resultSkin)

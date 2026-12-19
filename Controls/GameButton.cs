@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace Flappy_Bird.Controls
 {
     /// <summary>
-    /// Кастомная кнопка в игровом стиле (наследуется от Control, без системной рамки).
+    /// Кастомная кнопка в игровом стиле (без системной рамки).
     /// </summary>
     public class GameButton : Control
     {
@@ -30,7 +30,7 @@ namespace Flappy_Bird.Controls
 
             BackColor = Color.Transparent;
             ForeColor = Color.White;
-            Font = new Font("Segoe UI", 13, FontStyle.Bold);
+            Font = new Font("Segoe UI Semibold", 12, FontStyle.Bold);
             Cursor = Cursors.Hand;
             TabStop = false;
 

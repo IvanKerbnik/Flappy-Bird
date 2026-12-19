@@ -227,6 +227,39 @@ namespace Flappy_Bird.Core
             }
         }
 
+        /// <summary>Пересчитывает позиции и размеры объектов под новый размер окна.</summary>
+        /// <param name="width">Новая ширина.</param>
+        /// <param name="height">Новая высота.</param>
+        public void Rescale(int width, int height)
+        {
+            float newScale = Math.Min(width / 800f, height / 600f);
+            if (newScale <= 0) newScale = 1f;
+            if (Math.Abs(newScale - _scale) < 0.001f) return;
+
+            float ratio = newScale / _scale;
+
+            foreach (var p in Pipes)
+            {
+                p.X *= ratio;
+                p.GapY *= ratio;
+                p.GapHeight *= ratio;
+                p.Width *= ratio;
+            }
+
+            foreach (var c in Coins)
+            {
+                c.X *= ratio;
+                c.Y *= ratio;
+                c.Rarius *= ratio;
+            }
+
+            Player.X *= ratio;
+            Player.Y *= ratio;
+            Player.BaseRadius *= ratio;
+
+            _scale = newScale;
+        }
+
         private void SpawnPipe(int width, int height)
         {
             float gap = _save.PipeGap * (Level == 3 ? 0.7f : 1f) * _scale;

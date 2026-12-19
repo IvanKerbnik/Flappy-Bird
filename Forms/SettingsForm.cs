@@ -7,9 +7,7 @@ using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>
-    /// Игровая форма настроек сложности и громкости.
-    /// </summary>
+    /// <summary>Игровая форма настроек сложности и громкости.</summary>
     public partial class SettingsForm : Form
     {
         private readonly GameSaveData _saveData;
@@ -56,7 +54,7 @@ namespace Flappy_Bird.Forms
                 Location = new Point(160, 400),
                 Size = new Size(180, 48),
                 BaseColor = Color.FromArgb(60, 180, 75),
-                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+                Font = new Font("Segoe UI Semibold", 12, FontStyle.Bold)
             };
             _btnSave.Click += (s, e) => SaveAndClose();
             Controls.Add(_btnSave);
@@ -67,7 +65,7 @@ namespace Flappy_Bird.Forms
                 Location = new Point(360, 400),
                 Size = new Size(180, 48),
                 BaseColor = Color.FromArgb(200, 60, 60),
-                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+                Font = new Font("Segoe UI Semibold", 12, FontStyle.Bold)
             };
             _btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             Controls.Add(_btnCancel);
@@ -92,7 +90,7 @@ namespace Flappy_Bird.Forms
                 g.FillRectangle(bg, 0, 0, ClientSize.Width, ClientSize.Height);
             }
 
-            using (var font = new Font("Segoe UI", 26, FontStyle.Bold))
+            using (var font = new Font("Segoe UI Semibold", 26, FontStyle.Bold))
             {
                 string title = "НАСТРОЙКИ";
                 var size = g.MeasureString(title, font);
@@ -121,7 +119,7 @@ namespace Flappy_Bird.Forms
         {
             t = Math.Max(0f, Math.Min(1f, t));
 
-            using (var font = new Font("Segoe UI", 12, FontStyle.Bold))
+            using (var font = new Font("Segoe UI Semibold", 12, FontStyle.Bold))
             using (var shadow = new SolidBrush(Color.FromArgb(140, Color.Black)))
             using (var brush = new SolidBrush(Color.White))
             {
@@ -129,7 +127,7 @@ namespace Flappy_Bird.Forms
                 g.DrawString(label, font, brush, 30, rect.Y + 12);
             }
 
-            using (var font = new Font("Segoe UI", 12, FontStyle.Bold))
+            using (var font = new Font("Segoe UI Semibold", 12, FontStyle.Bold))
             using (var brush = new SolidBrush(accent))
             {
                 var size = g.MeasureString(valueText, font);

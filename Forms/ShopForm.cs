@@ -40,14 +40,15 @@ namespace Flappy_Bird.Forms
                 AutoSize = true
             };
             Controls.Add(_lblCoins);
+            _lblCoins.Font = new Font("Segoe UI Semibold", 16, FontStyle.Bold);
 
             _btnCase = new GameButton
             {
-                Text = $"🎁 Открыть кейс ({GameSaveData.CasePrice} монет)",
+                Text = $"★  ОТКРЫТЬ КЕЙС ({GameSaveData.CasePrice} монет)",
                 Location = new Point(420, 12),
                 Size = new Size(300, 42),
                 BaseColor = Color.FromArgb(180, 90, 220),
-                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+                Font = new Font("Segoe UI Semibold", 11, FontStyle.Bold)
             };
             _btnCase.Click += (s, e) => OpenCase();
             Controls.Add(_btnCase);
@@ -100,7 +101,7 @@ namespace Flappy_Bird.Forms
                 var lblName = new Label
                 {
                     Text = (limited ? "✨ " : "") + _assets.GetSkinName(idx),
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                    Font = new Font("Segoe UI Semibold", 9, FontStyle.Bold),
                     ForeColor = limited ? Color.Gold : Color.White,
                     Location = new Point(6, 95),
                     Size = new Size(cellW - 20, 18),
@@ -120,7 +121,7 @@ namespace Flappy_Bird.Forms
                     BaseColor = unlocked
                         ? (_save.SelectedSkin == idx ? Color.SeaGreen : Color.SteelBlue)
                         : (limited ? Color.FromArgb(120, 80, 160) : Color.FromArgb(180, 140, 40)),
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                    Font = new Font("Segoe UI Semibold", 9, FontStyle.Bold),
                     Enabled = unlocked || !limited
                 };
                 btn.Click += (s, e) => OnSkinClick(idx, price, unlocked, limited);

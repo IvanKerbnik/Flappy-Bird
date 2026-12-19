@@ -9,9 +9,7 @@ using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>
-    /// Главная форма игры: меню, уровни, отрисовка.
-    /// </summary>
+    /// <summary>Главная форма игры.</summary>
     public class MainForm : Form
     {
         private readonly GameEngine _engine;
@@ -29,16 +27,15 @@ namespace Flappy_Bird.Forms
         private Label _lblScore, _lblLevel, _lblHigh;
         private GameButton _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnShop, _btnReset, _btnExit;
 
-        // Кэш фона (для производительности на фуллскрине)
         private Bitmap _bgCache;
         private Size _bgCacheSize;
         private int _bgCacheLevel = -1;
 
-        private readonly Font _fontTitle = new Font("Segoe UI", 36, FontStyle.Bold);
-        private readonly Font _fontRec = new Font("Segoe UI", 14, FontStyle.Bold);
-        private readonly Font _fontPaused = new Font("Segoe UI", 32, FontStyle.Bold);
-        private readonly Font _fontGameOver = new Font("Segoe UI", 32, FontStyle.Bold);
-        private readonly Font _fontGameOverSub = new Font("Segoe UI", 18);
+        private readonly Font _fontTitle = new Font("Segoe UI Semibold", 36, FontStyle.Bold);
+        private readonly Font _fontRec = new Font("Segoe UI Semibold", 14, FontStyle.Bold);
+        private readonly Font _fontPaused = new Font("Segoe UI Semibold", 32, FontStyle.Bold);
+        private readonly Font _fontGameOver = new Font("Segoe UI Semibold", 32, FontStyle.Bold);
+        private readonly Font _fontGameOverSub = new Font("Segoe UI Semibold", 18);
 
         /// <summary>Конструктор главной формы.</summary>
         public MainForm()
@@ -60,14 +57,16 @@ namespace Flappy_Bird.Forms
             UpdateStyles();
 
             _assets = new AssetManager();
+
             try
             {
-                if (System.IO.File.Exists("this.ico"))
-                    Icon = new Icon("this.ico");
+                string icoPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "this.ico");
+                if (System.IO.File.Exists(icoPath))
+                    Icon = new Icon(icoPath);
                 else
                     Icon = _assets.GenerateAppIcon();
             }
-            catch { }
+            catch { try { Icon = _assets.GenerateAppIcon(); } catch { } }
 
             _save = GameSaveData.Load();
             _sound = new SoundManager { Volume = _save.Volume };
@@ -88,7 +87,7 @@ namespace Flappy_Bird.Forms
             {
                 ForeColor = Color.White,
                 BackColor = Color.FromArgb(120, 0, 0, 0),
-                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Font = new Font("Segoe UI Semibold", 18, FontStyle.Bold),
                 Location = new Point(20, 15),
                 AutoSize = true,
                 Padding = new Padding(8, 2, 8, 2)
@@ -97,7 +96,7 @@ namespace Flappy_Bird.Forms
             {
                 ForeColor = Color.LightGreen,
                 BackColor = Color.FromArgb(120, 0, 0, 0),
-                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Font = new Font("Segoe UI Semibold", 12, FontStyle.Bold),
                 Location = new Point(20, 55),
                 AutoSize = true,
                 Padding = new Padding(8, 2, 8, 2)
@@ -106,7 +105,7 @@ namespace Flappy_Bird.Forms
             {
                 ForeColor = Color.Yellow,
                 BackColor = Color.FromArgb(120, 0, 0, 0),
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Font = new Font("Segoe UI Semibold", 14, FontStyle.Bold),
                 Location = new Point(20, 90),
                 AutoSize = true,
                 Padding = new Padding(8, 2, 8, 2)
@@ -115,7 +114,7 @@ namespace Flappy_Bird.Forms
 
             CreateMenuButtons();
 
-            _timer = new Timer { Interval = 16 }; // 60 FPS — стабильнее на фуллскрине
+            _timer = new Timer { Interval = 16 };
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
@@ -135,31 +134,31 @@ namespace Flappy_Bird.Forms
 
         private void CreateMenuButtons()
         {
-            Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
-            Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
+            Font btnFont = new Font("Segoe UI Semibold", 12, FontStyle.Bold);
+            Font smallFont = new Font("Segoe UI Semibold", 10, FontStyle.Bold);
 
             _btnPlay = MakeButton("▶  ИГРАТЬ", Color.FromArgb(60, 180, 75), btnFont);
             _btnPlay.Click += (s, e) => StartLevel(1);
 
-            _btnShop = MakeButton("🛒  Магазин", Color.FromArgb(150, 90, 200), btnFont);
+            _btnShop = MakeButton("◆  МАГАЗИН", Color.FromArgb(150, 90, 200), btnFont);
             _btnShop.Click += (s, e) => OpenShop();
 
-            _btnSettings = MakeButton("⚙  Настройки", Color.FromArgb(90, 120, 140), btnFont);
+            _btnSettings = MakeButton("⚙  НАСТРОЙКИ", Color.FromArgb(90, 120, 140), btnFont);
             _btnSettings.Click += (s, e) => OpenSettings();
 
-            _btnLvl1 = MakeButton("☀  День (Ур. 1)", Color.FromArgb(240, 180, 20), btnFont);
+            _btnLvl1 = MakeButton("☀  ДЕНЬ (1)", Color.FromArgb(240, 180, 20), btnFont);
             _btnLvl1.Click += (s, e) => StartLevel(1);
 
-            _btnLvl2 = MakeButton("☾  Вечер (Ур. 2)", Color.FromArgb(230, 120, 30), btnFont);
+            _btnLvl2 = MakeButton("☾  ВЕЧЕР (2)", Color.FromArgb(230, 120, 30), btnFont);
             _btnLvl2.Click += (s, e) => StartLevel(2);
 
-            _btnLvl3 = MakeButton("☽  Ночь (Ур. 3)", Color.FromArgb(60, 70, 160), btnFont);
+            _btnLvl3 = MakeButton("☽  НОЧЬ (3)", Color.FromArgb(60, 70, 160), btnFont);
             _btnLvl3.Click += (s, e) => StartLevel(3);
 
-            _btnReset = MakeButton("♻  Сбросить всё", Color.FromArgb(130, 90, 160), smallFont);
+            _btnReset = MakeButton("⟳  СБРОСИТЬ ВСЁ", Color.FromArgb(130, 90, 160), smallFont);
             _btnReset.Click += (s, e) => ResetAll();
 
-            _btnExit = MakeButton("✖  Выход", Color.FromArgb(220, 60, 50), smallFont);
+            _btnExit = MakeButton("✕  ВЫХОД", Color.FromArgb(220, 60, 50), smallFont);
             _btnExit.Click += (s, e) => Application.Exit();
 
             Controls.AddRange(new Control[]
@@ -187,16 +186,20 @@ namespace Flappy_Bird.Forms
 
             int leftX = centerX - btnW - colGap / 2;
             int rightX = centerX + colGap / 2;
+
             int startY = centerY - 100;
 
+            // Левая колонка: 3 кнопки
             _btnPlay.Location = new Point(leftX, startY);
             _btnShop.Location = new Point(leftX, startY + (btnH + gap));
             _btnSettings.Location = new Point(leftX, startY + (btnH + gap) * 2);
 
+            // Правая колонка: 3 уровня
             _btnLvl1.Location = new Point(rightX, startY);
             _btnLvl2.Location = new Point(rightX, startY + (btnH + gap));
             _btnLvl3.Location = new Point(rightX, startY + (btnH + gap) * 2);
 
+            // Нижний ряд (4-й ряд): сброс и выход
             int bottomY = startY + (btnH + gap) * 3 + 10;
             _btnReset.Location = new Point(leftX, bottomY);
             _btnExit.Location = new Point(rightX, bottomY);
@@ -210,6 +213,9 @@ namespace Flappy_Bird.Forms
             base.OnResize(e);
             if (_btnPlay != null)
                 LayoutMenuButtons();
+
+            if (_engine != null)
+                _engine.Rescale(ClientSize.Width, ClientSize.Height);
         }
 
         private GameButton MakeButton(string text, Color baseColor, Font font)
@@ -241,6 +247,23 @@ namespace Flappy_Bird.Forms
             using (var sf = new ShopForm(_save, _assets))
             {
                 sf.ShowDialog();
+            }
+        }
+
+        private void OpenCase()
+        {
+            if (!_save.TryOpenCase(out int skin))
+            {
+                MessageBox.Show("Недостаточно монет для кейса!", "Кейс",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            _save.Save();
+
+            using (var cf = new CaseForm(_save, _assets, skin))
+            {
+                cf.ShowDialog();
             }
         }
 
@@ -352,7 +375,8 @@ namespace Flappy_Bird.Forms
             SetMenuVisible(false);
             BackColor = level == 1 ? Color.SkyBlue : level == 2 ? Color.Orange : Color.MidnightBlue;
             _sound.StartBgm();
-            _bgCacheLevel = -1; // сброс кэша фона под новый уровень
+            _bgCacheLevel = -1;
+            _engine.Rescale(ClientSize.Width, ClientSize.Height);
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -659,6 +683,7 @@ namespace Flappy_Bird.Forms
             using (var brush = new SolidBrush(Color.FromArgb(160, 0, 0, 0)))
                 g.FillRectangle(brush, 0, 0, ClientSize.Width, ClientSize.Height);
 
+            // Заголовок
             string title = "FLAPPY BIRD";
             var size = g.MeasureString(title, _fontTitle);
             float x = (ClientSize.Width - size.Width) / 2f;
@@ -674,6 +699,7 @@ namespace Flappy_Bird.Forms
                 g.DrawString(title, _fontTitle, brush, x, y);
             }
 
+            // Рекорд — ниже заголовка
             string rec = "РЕКОРД: " + _save.HighScore;
             var sizeRec = g.MeasureString(rec, _fontRec);
             float recX = (ClientSize.Width - sizeRec.Width) / 2f;
