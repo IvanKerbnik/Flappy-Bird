@@ -56,6 +56,7 @@ namespace Flappy_Bird.Core
         private const float BaseGravity = 900f;
         private float _spawnTimer = 0f;
         private float _windTimer = 0f;
+        private float _scale = 1f;
         private readonly Random _rnd = new Random();
         private readonly GameSaveData _save;
 
@@ -98,7 +99,16 @@ namespace Flappy_Bird.Core
         /// </summary>
         public void Update (float dt, int width, int height)
         {
+
+            if (Player.X < 60 * _scale) Player.X = 60 * _scale;
+            if (Player.X > width - 60 * _scale) Player.X = width - 60 * _scale;
+
             if (State != GameState.Playing) return;
+
+            _scale = Math.Min(width / 800f, height / 600f);
+            if (_scale <= 0) _scale = 1f;
+
+            Player.BaseRadius = 16f * _scale;
 
             ParallaxOffset += _save.ScrollSpeed * dt * 0.5f;
 
@@ -112,8 +122,7 @@ namespace Flappy_Bird.Core
                 }
             }
             else Wind = 0;
-
-            float gravity = BaseGravity * _save.GravityMultiplier * (Level == 3 ? 1.15f : 1f);
+            float gravity = BaseGravity * _save.GravityMultiplier * (Level == 3 ? 1.15f : 1f) * _scale;
             Player.VelocityY += gravity * dt;
             Player.Y += Player.VelocityY * dt;
             Player.X += Wind * 100f * dt;
@@ -152,7 +161,7 @@ namespace Flappy_Bird.Core
                 SpawnPipe(width, height);
             }
 
-            float speed = _save.ScrollSpeed * (Level == 3 ? 1.25f : 1f);
+            float speed = _save.ScrollSpeed * (Level == 3 ? 1.25f : 1f) * _scale;
 
             for (int i = Pipes.Count -1; i >= 0; i--)
             {
@@ -220,24 +229,27 @@ namespace Flappy_Bird.Core
 
         private void SpawnPipe(int width, int height)
         {
-            float gap = _save.PipeGap * (Level == 3 ? 0.7f : 1f);
-            float minGapY = 120f;
-            float maxGapY = height - gap - 120f;
-            float gapY = (float)(_rnd.NextDouble() * (maxGapY- minGapY) + minGapY);
+            float gap = _save.PipeGap * (Level == 3 ? 0.7f : 1f) * _scale;
+            float minGapY = 120f * _scale;
+            float maxGapY = height - gap - 120f * _scale;
+            float gapY = (float)(_rnd.NextDouble() * (maxGapY - minGapY) + minGapY);
 
-            Pipes.Add(new Pipe { X = width + 100, GapY = gapY , GapHeight = gap});
+            float pipeWidth = 60f * _scale;
+            Pipes.Add(new Pipe { X = width + 100 * _scale, GapY = gapY, GapHeight = gap, Width = pipeWidth });
 
-            if (_rnd.Next(0,100) < 50)
+            if (_rnd.Next(0, 100) < 50)
             {
                 BonusType type = BonusType.Coin;
                 int r = _rnd.Next(0, 100);
                 if (r < 8) type = BonusType.Shield;
                 else if (r < 16) type = BonusType.Small;
+
                 Coins.Add(new Coin
                 {
-                    X = width + 130,
+                    X = width + 130 * _scale,
                     Y = gapY + gap / 2,
-                    Type = type
+                    Type = type,
+                    Rarius = 12f * _scale
                 });
             }
         }
@@ -285,9 +297,8 @@ namespace Flappy_Bird.Core
         /// </summary>
         public void Jump()
         {
-            if (State !=GameState.Playing)
-                return;
-            Player.Flap();
+            if (State != GameState.Playing) return;
+            Player.Flap(-350f * _scale);
             OnFlap?.Invoke();
         }
     }

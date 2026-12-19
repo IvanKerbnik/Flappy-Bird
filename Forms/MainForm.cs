@@ -9,7 +9,9 @@ using Flappy_Bird.Models;
 
 namespace Flappy_Bird.Forms
 {
-    /// <summary>Главная форма игры.</summary>
+    /// <summary>
+    /// Главная форма игры: меню, уровни, отрисовка.
+    /// </summary>
     public class MainForm : Form
     {
         private readonly GameEngine _engine;
@@ -26,6 +28,11 @@ namespace Flappy_Bird.Forms
 
         private Label _lblScore, _lblLevel, _lblHigh;
         private GameButton _btnPlay, _btnLvl1, _btnLvl2, _btnLvl3, _btnSettings, _btnShop, _btnReset, _btnExit;
+
+        // Кэш фона (для производительности на фуллскрине)
+        private Bitmap _bgCache;
+        private Size _bgCacheSize;
+        private int _bgCacheLevel = -1;
 
         private readonly Font _fontTitle = new Font("Segoe UI", 36, FontStyle.Bold);
         private readonly Font _fontRec = new Font("Segoe UI", 14, FontStyle.Bold);
@@ -108,7 +115,7 @@ namespace Flappy_Bird.Forms
 
             CreateMenuButtons();
 
-            _timer = new Timer { Interval = 10 };
+            _timer = new Timer { Interval = 16 }; // 60 FPS — стабильнее на фуллскрине
             _timer.Tick += OnTick;
             _last = DateTime.Now;
             _timer.Start();
@@ -119,16 +126,16 @@ namespace Flappy_Bird.Forms
             SetMenuVisible(true);
             UpdateLabels();
 
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 25; i++)
                 _snow.Add(new PointF(_rnd.Next(ClientSize.Width), _rnd.Next(ClientSize.Height)));
 
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 25; i++)
                 _stars.Add(new PointF((float)_rnd.NextDouble(), (float)_rnd.NextDouble()));
         }
 
         private void CreateMenuButtons()
         {
-            Font btnFont = new Font("Segoe UI Symbol", 13, FontStyle.Bold);
+            Font btnFont = new Font("Segoe UI", 13, FontStyle.Bold);
             Font smallFont = new Font("Segoe UI", 11, FontStyle.Bold);
 
             _btnPlay = MakeButton("▶  ИГРАТЬ", Color.FromArgb(60, 180, 75), btnFont);
@@ -345,6 +352,7 @@ namespace Flappy_Bird.Forms
             SetMenuVisible(false);
             BackColor = level == 1 ? Color.SkyBlue : level == 2 ? Color.Orange : Color.MidnightBlue;
             _sound.StartBgm();
+            _bgCacheLevel = -1; // сброс кэша фона под новый уровень
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -401,7 +409,9 @@ namespace Flappy_Bird.Forms
             base.OnPaint(e);
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.InterpolationMode = InterpolationMode.Low;
+            g.CompositingQuality = CompositingQuality.HighSpeed;
+            g.PixelOffsetMode = PixelOffsetMode.HighSpeed;
 
             var stateShake = g.Save();
             if (_shakeTime > 0)
@@ -411,7 +421,10 @@ namespace Flappy_Bird.Forms
                 g.TranslateTransform(sx, sy);
             }
 
-            DrawBackground(g);
+            EnsureBackgroundCache();
+            if (_bgCache != null)
+                g.DrawImageUnscaled(_bgCache, 0, 0);
+
             DrawParallax(g);
             DrawWeather(g);
 
@@ -441,6 +454,25 @@ namespace Flappy_Bird.Forms
             else if (_engine.State == GameState.GameOver) DrawGameOver(g);
 
             g.Restore(stateShake);
+        }
+
+        private void EnsureBackgroundCache()
+        {
+            if (_bgCache != null && _bgCacheSize == ClientSize && _bgCacheLevel == _engine.Level)
+                return;
+
+            _bgCache?.Dispose();
+            _bgCacheSize = ClientSize;
+            _bgCacheLevel = _engine.Level;
+
+            int w = Math.Max(1, ClientSize.Width);
+            int h = Math.Max(1, ClientSize.Height);
+            _bgCache = new Bitmap(w, h);
+
+            using (var g = Graphics.FromImage(_bgCache))
+            {
+                DrawBackground(g);
+            }
         }
 
         private void DrawWeather(Graphics g)
